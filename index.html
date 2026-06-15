@@ -1,2750 +1,989 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ISAAC Voting System • Secure Digital Democracy Platform</title>
-<meta name="description" content="Enterprise-grade online voting platform. Secure, transparent, and accessible digital elections for modern institutions.">
-<meta name="theme-color" content="#1E3A5F">
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-<style>
-/* ============================================
-   DESIGN TOKENS & THEME SYSTEM
-   Inspired by BelArosa: Deep Blue + Warm Tan + Clean White
-   ============================================ */
-:root {
-  /* Brand palette — adapted from BelArosa (#2779a7, #987654, #ffffff) */
-  --primary: #1E3A5F;
-  --primary-light: #2D5F8A;
-  --primary-dark: #0F2440;
-  --secondary: #4A8BC2;
-  --accent: #C4956A;
-  --accent-light: #D4A574;
-  --accent-dark: #A07850;
-  --success: #2D8B6F;
-  --warning: #D4A03C;
-  --danger: #C44B4B;
-
-  /* Light theme (default) */
-  --bg-main: #FAFAF7;
-  --bg-surface: #FFFFFF;
-  --bg-surface-alt: #F5F2ED;
-  --bg-hero: #0C1520;
-  --bg-card: #FFFFFF;
-  --bg-glass: rgba(255, 255, 255, 0.85);
-  --text-main: #1A1A1A;
-  --text-sec: #4A4A4A;
-  --text-muted: #8A8580;
-  --text-on-dark: #F0EBE3;
-  --border: #E5E0D8;
-  --border-light: #F0ECE6;
-  --shadow-sm: 0 2px 8px rgba(30, 58, 95, 0.06);
-  --shadow-md: 0 8px 30px rgba(30, 58, 95, 0.1);
-  --shadow-lg: 0 20px 60px rgba(30, 58, 95, 0.12);
-  --shadow-accent: 0 8px 30px rgba(196, 149, 106, 0.25);
-
-  /* Layout */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 32px;
-  --container: 1200px;
-
-  /* Motion */
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
-}
-
-[data-theme="dark"] {
-  --bg-main: #0C1520;
-  --bg-surface: #141E2C;
-  --bg-surface-alt: #1A2636;
-  --bg-hero: #080E16;
-  --bg-card: #141E2C;
-  --bg-glass: rgba(12, 21, 32, 0.9);
-  --text-main: #F0EBE3;
-  --text-sec: #A09888;
-  --text-muted: #6B6560;
-  --text-on-dark: #F0EBE3;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-light: rgba(255, 255, 255, 0.04);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.4);
-  --shadow-accent: 0 8px 30px rgba(196, 149, 106, 0.15);
-}
-
-/* ============================================
-   RESET & BASE
-   ============================================ */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-*::selection { background: var(--accent); color: white; }
-
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-
-body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--bg-main);
-  min-height: 100vh;
-  color: var(--text-main);
-  position: relative;
-  overflow-x: hidden;
-  font-size: 16px;
-  line-height: 1.7;
-  -webkit-font-smoothing: antialiased;
-  transition: background 0.5s ease, color 0.4s ease;
-}
-
-button, input { font-family: inherit; color: inherit; }
-button { cursor: pointer; border: none; background: none; }
-a { color: inherit; text-decoration: none; }
-img { max-width: 100%; display: block; }
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-.container {
-  max-width: var(--container);
-  margin: 0 auto;
-  padding: 0 32px;
-  position: relative;
-  z-index: 2;
-}
-
-/* Serif display font for headings */
-.font-display {
-  font-family: 'Playfair Display', Georgia, serif;
-}
-
-/* ============================================
-   NAVIGATION
-   ============================================ */
-.nav {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 100;
-  padding: 20px 0;
-  transition: all 0.4s var(--ease);
-}
-
-.nav.scrolled {
-  background: var(--bg-glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
-  padding: 14px 0;
-  box-shadow: var(--shadow-sm);
-}
-
-.nav-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.nav-brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-weight: 700;
-  font-size: 1.05rem;
-}
-
-.nav-brand-icon {
-  width: 42px; height: 42px;
-  background: var(--primary);
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent-light);
-  font-size: 1.1rem;
-  transition: all 0.3s ease;
-}
-
-.nav.scrolled .nav-brand-icon {
-  background: var(--primary);
-}
-
-.nav-brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.1;
-}
-
-.nav-brand-text strong {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.nav.scrolled .nav-brand-text strong {
-  color: var(--text-main);
-}
-
-.nav:not(.scrolled) .nav-brand-text strong {
-  color: #FFFFFF;
-}
-
-.nav-brand-text span {
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-
-.nav:not(.scrolled) .nav-brand-text span {
-  color: rgba(255,255,255,0.6);
-}
-
-.nav.scrolled .nav-brand-text span {
-  color: var(--text-muted);
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  list-style: none;
-}
-
-.nav-links a {
-  padding: 8px 18px;
-  border-radius: 8px;
-  font-size: 0.88rem;
-  font-weight: 500;
-  transition: all 0.25s ease;
-}
-
-.nav:not(.scrolled) .nav-links a {
-  color: rgba(255,255,255,0.75);
-}
-
-.nav:not(.scrolled) .nav-links a:hover {
-  color: #FFFFFF;
-  background: rgba(255,255,255,0.1);
-}
-
-.nav.scrolled .nav-links a {
-  color: var(--text-sec);
-}
-
-.nav.scrolled .nav-links a:hover {
-  color: var(--text-main);
-  background: var(--bg-surface-alt);
-}
-
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.theme-toggle {
-  width: 40px; height: 40px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.9rem;
-  transition: all 0.3s ease;
-  border: 1px solid transparent;
-}
-
-.nav:not(.scrolled) .theme-toggle {
-  color: rgba(255,255,255,0.8);
-  background: rgba(255,255,255,0.1);
-}
-
-.nav.scrolled .theme-toggle {
-  color: var(--text-main);
-  background: var(--bg-surface-alt);
-  border-color: var(--border);
-}
-
-.theme-toggle:hover {
-  transform: rotate(15deg);
-  background: var(--accent) !important;
-  color: white !important;
-}
-
-.nav-cta {
-  padding: 10px 22px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.nav:not(.scrolled) .nav-cta {
-  background: var(--accent);
-  color: white;
-}
-
-.nav.scrolled .nav-cta {
-  background: var(--primary);
-  color: white;
-}
-
-.nav-cta:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-accent);
-}
-
-.mobile-menu-btn {
-  display: none;
-  width: 40px; height: 40px;
-  border-radius: 10px;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-}
-
-.nav:not(.scrolled) .mobile-menu-btn {
-  color: white;
-  background: rgba(255,255,255,0.1);
-}
-
-.nav.scrolled .mobile-menu-btn {
-  color: var(--text-main);
-  background: var(--bg-surface-alt);
-  border: 1px solid var(--border);
-}
-
-/* ============================================
-   BUTTONS
-   ============================================ */
-.btn {
-  padding: 14px 28px;
-  border-radius: 10px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  transition: all 0.3s var(--ease);
-  border: none;
-  cursor: pointer;
-  white-space: nowrap;
-  letter-spacing: 0.01em;
-}
-
-.btn-primary {
-  background: var(--primary);
-  color: white;
-  box-shadow: 0 4px 16px rgba(30, 58, 95, 0.3);
-}
-
-.btn-primary:hover {
-  background: var(--primary-light);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(30, 58, 95, 0.4);
-}
-
-.btn-accent {
-  background: var(--accent);
-  color: white;
-  box-shadow: var(--shadow-accent);
-}
-
-.btn-accent:hover {
-  background: var(--accent-dark);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(196, 149, 106, 0.35);
-}
-
-.btn-outline {
-  background: transparent;
-  color: var(--text-main);
-  border: 1.5px solid var(--border);
-}
-
-.btn-outline:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: var(--bg-surface-alt);
-  transform: translateY(-2px);
-}
-
-.btn-outline-light {
-  background: transparent;
-  color: white;
-  border: 1.5px solid rgba(255,255,255,0.3);
-}
-
-.btn-outline-light:hover {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.6);
-  transform: translateY(-2px);
-}
-
-.btn-lg {
-  padding: 16px 34px;
-  font-size: 0.95rem;
-  border-radius: 12px;
-}
-
-.btn-xl {
-  padding: 18px 40px;
-  font-size: 1rem;
-  border-radius: 12px;
-}
-
-/* ============================================
-   HERO SECTION — Full-screen splash
-   ============================================ */
-.hero {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  background: var(--bg-hero);
-}
-
-.hero-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-
-.hero-bg-image {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  opacity: 0.5;
-  transition: transform 0.1s linear;
-}
-
-.hero-bg-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(12, 21, 32, 0.4) 0%,
-    rgba(12, 21, 32, 0.6) 50%,
-    rgba(12, 21, 32, 0.85) 100%
-  );
-}
-
-.hero-bg-grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
-
-.hero-content {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  max-width: 900px;
-  padding: 120px 32px 80px;
-}
-
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 20px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 50px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--accent-light);
-  margin-bottom: 32px;
-  backdrop-filter: blur(10px);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-.hero-eyebrow .live-dot {
-  width: 7px; height: 7px;
-  background: var(--success);
-  border-radius: 50%;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(45, 139, 111, 0.7); }
-  50% { box-shadow: 0 0 0 6px rgba(45, 139, 111, 0); }
-}
-
-.hero h1 {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(2.8rem, 6vw, 5rem);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  margin-bottom: 28px;
-  color: #FFFFFF;
-}
-
-.hero h1 .accent-text {
-  color: var(--accent-light);
-  font-style: italic;
-}
-
-.hero-subtitle {
-  font-size: 1.15rem;
-  color: rgba(240, 235, 227, 0.7);
-  line-height: 1.7;
-  margin-bottom: 44px;
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
-  font-weight: 400;
-}
-
-.hero-ctas {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-bottom: 60px;
-}
-
-.hero-stats {
-  display: flex;
-  justify-content: center;
-  gap: 48px;
-  flex-wrap: wrap;
-  padding-top: 40px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.hero-stat {
-  text-align: center;
-}
-
-.hero-stat-value {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 2.4rem;
-  font-weight: 700;
-  color: var(--accent-light);
-  line-height: 1;
-  margin-bottom: 6px;
-}
-
-.hero-stat-label {
-  font-size: 0.78rem;
-  color: rgba(240, 235, 227, 0.5);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.hero-scroll-indicator {
-  position: absolute;
-  bottom: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  color: rgba(255,255,255,0.4);
-  font-size: 0.72rem;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  animation: scrollBounce 2s ease-in-out infinite;
-}
-
-.hero-scroll-indicator .scroll-line {
-  width: 1px;
-  height: 40px;
-  background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
-}
-
-@keyframes scrollBounce {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(8px); }
-}
-
-/* ============================================
-   TRUST BAR
-   ============================================ */
-.trust-bar {
-  padding: 32px 0;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-surface);
-}
-
-.trust-bar-inner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 40px;
-  flex-wrap: wrap;
-}
-
-.trust-label {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-}
-
-.trust-logos {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  flex-wrap: wrap;
-}
-
-.trust-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-muted);
-  font-size: 0.82rem;
-  font-weight: 600;
-  transition: color 0.2s;
-}
-
-.trust-item:hover { color: var(--primary); }
-
-.trust-item i {
-  font-size: 1rem;
-  color: var(--accent);
-}
-
-/* ============================================
-   SECTION STYLES
-   ============================================ */
-section {
-  padding: 120px 0;
-  position: relative;
-}
-
-.section-header {
-  text-align: center;
-  max-width: 680px;
-  margin: 0 auto 72px;
-}
-
-.section-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  background: var(--bg-surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 50px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent-dark);
-  margin-bottom: 20px;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-}
-
-[data-theme="dark"] .section-eyebrow {
-  color: var(--accent-light);
-}
-
-.section-title {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  margin-bottom: 20px;
-  color: var(--text-main);
-}
-
-.section-subtitle {
-  font-size: 1.05rem;
-  color: var(--text-sec);
-  line-height: 1.7;
-}
-
-/* ============================================
-   INTRO / ABOUT SECTION (BelArosa-style)
-   ============================================ */
-.intro-section {
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border);
-}
-
-.intro-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  align-items: center;
-}
-
-.intro-content .section-eyebrow {
-  margin-bottom: 20px;
-}
-
-.intro-content h2 {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  margin-bottom: 24px;
-  color: var(--text-main);
-}
-
-.intro-content p {
-  font-size: 1.02rem;
-  color: var(--text-sec);
-  line-height: 1.8;
-  margin-bottom: 16px;
-}
-
-.intro-content p:last-of-type {
-  margin-bottom: 32px;
-}
-
-.intro-visual {
-  position: relative;
-}
-
-.intro-image-wrapper {
-  position: relative;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-lg);
-  aspect-ratio: 4/5;
-  background: var(--bg-surface-alt);
-}
-
-.intro-image-wrapper img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.intro-image-placeholder {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, var(--primary), var(--primary-light));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 5rem;
-}
-
-.intro-accent-card {
-  position: absolute;
-  bottom: -24px;
-  right: -24px;
-  background: var(--accent);
-  color: white;
-  padding: 24px 28px;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-accent);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.intro-accent-card .accent-icon {
-  width: 48px; height: 48px;
-  background: rgba(255,255,255,0.2);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-}
-
-.intro-accent-card .accent-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.intro-accent-card .accent-value {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.intro-accent-card .accent-label {
-  font-size: 0.75rem;
-  opacity: 0.85;
-  font-weight: 500;
-}
-
-/* ============================================
-   VOTING RESULTS GRAPH
-   ============================================ */
-.voting-graph-container {
-  background: linear-gradient(135deg, #2D5F8A 0%, #1E3A5F 100%);
-  border-radius: var(--radius-lg);
-  padding: 32px;
-  color: white;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  box-shadow: var(--shadow-lg);
-}
-
-.graph-header {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.graph-header .live-indicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--accent-light);
-}
-
-.graph-header .pulse-dot {
-  width: 8px;
-  height: 8px;
-  background: #FF6B6B;
-  border-radius: 50%;
-  animation: pulse 1.5s infinite;
-}
-
-.graph-header h3 {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.4rem;
-  font-weight: 700;
-  margin: 0;
-}
-
-.graph-stats {
-  display: flex;
-  gap: 32px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-}
-
-.graph-stats .stat-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.graph-stats .stat-value {
-  font-family: 'Playfair Display', serif;
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--accent-light);
-}
-
-.graph-stats .stat-label {
-  font-size: 0.78rem;
-  opacity: 0.7;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.results-chart {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  flex: 1;
-}
-
-.candidate-result {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.candidate-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.candidate-name {
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.candidate-party {
-  font-size: 0.78rem;
-  opacity: 0.6;
-}
-
-.vote-bar-container {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.vote-bar {
-  flex: 1;
-  height: 12px;
-  background: rgba(255,255,255,0.1);
-  border-radius: 6px;
-  overflow: hidden;
-  position: relative;
-  transition: width 1.5s var(--ease);
-  width: 0%;
-}
-
-.vote-bar-fill {
-  height: 100%;
-  border-radius: 6px;
-  transition: width 1.5s var(--ease);
-}
-
-.vote-bar-fill.primary {
-  background: linear-gradient(90deg, var(--accent), var(--accent-light));
-}
-
-.vote-bar-fill.secondary {
-  background: linear-gradient(90deg, #4A8BC2, #6BA3D0);
-}
-
-.vote-bar-fill.accent {
-  background: linear-gradient(90deg, #C4956A, #D4A574);
-}
-
-.vote-percentage {
-  font-weight: 700;
-  font-size: 0.9rem;
-  min-width: 45px;
-  text-align: right;
-}
-
-.vote-count {
-  font-size: 0.82rem;
-  opacity: 0.6;
-  margin-left: 57px;
-}
-
-.graph-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255,255,255,0.1);
-  font-size: 0.78rem;
-}
-
-.last-updated {
-  opacity: 0.6;
-}
-
-.verification-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255,255,255,0.1);
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-weight: 600;
-}
-
-.verification-badge i {
-  color: var(--success);
-}
-
-/* Animation on scroll */
-.voting-graph-container.visible .vote-bar {
-  width: var(--data-width);
-}
-
-/* ============================================
-   FEATURES GRID
-   ============================================ */
-.features-section {
-  background: var(--bg-main);
-}
-
-.features-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-
-.feature-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 36px 32px;
-  transition: all 0.4s var(--ease);
-  position: relative;
-  overflow: hidden;
-}
-
-.feature-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 3px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.5s var(--ease);
-}
-
-.feature-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--accent);
-}
-
-.feature-card:hover::before {
-  transform: scaleX(1);
-}
-
-.feature-icon {
-  width: 56px; height: 56px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.3rem;
-  margin-bottom: 24px;
-  background: var(--bg-surface-alt);
-  color: var(--primary);
-  transition: all 0.3s ease;
-}
-
-[data-theme="dark"] .feature-icon {
-  color: var(--accent-light);
-}
-
-.feature-card:hover .feature-icon {
-  background: var(--primary);
-  color: white;
-}
-
-[data-theme="dark"] .feature-card:hover .feature-icon {
-  background: var(--accent);
-  color: white;
-}
-
-.feature-card h3 {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--text-main);
-  margin-bottom: 12px;
-}
-
-.feature-card p {
-  font-size: 0.9rem;
-  color: var(--text-sec);
-  line-height: 1.7;
-}
-
-/* ============================================
-   HOW IT WORKS
-   ============================================ */
-.steps-section {
-  background: var(--bg-surface);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.steps-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  position: relative;
-}
-
-.steps-grid::before {
-  content: '';
-  position: absolute;
-  top: 44px;
-  left: 12.5%;
-  right: 12.5%;
-  height: 1px;
-  background: var(--border);
-  z-index: 0;
-}
-
-.step-card {
-  text-align: center;
-  position: relative;
-  z-index: 1;
-  padding: 0 12px;
-}
-
-.step-number {
-  width: 64px; height: 64px;
-  background: var(--bg-main);
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Playfair Display', serif;
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--accent);
-  margin: 0 auto 24px;
-  transition: all 0.3s ease;
-}
-
-.step-card:hover .step-number {
-  background: var(--accent);
-  color: white;
-  transform: scale(1.1);
-}
-
-.step-icon {
-  font-size: 1.6rem;
-  color: var(--primary);
-  margin-bottom: 16px;
-}
-
-[data-theme="dark"] .step-icon {
-  color: var(--accent-light);
-}
-
-.step-card h3 {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text-main);
-  margin-bottom: 10px;
-}
-
-.step-card p {
-  font-size: 0.85rem;
-  color: var(--text-sec);
-  line-height: 1.7;
-}
-
-/* ============================================
-   LIVE STATS SECTION
-   ============================================ */
-.stats-section {
-  background: var(--primary);
-  position: relative;
-  overflow: hidden;
-}
-
-.stats-section::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--primary-light));
-  opacity: 0.9;
-}
-
-.stats-section .container {
-  position: relative;
-  z-index: 1;
-}
-
-.stats-section .section-header {
-  margin-bottom: 56px;
-}
-
-.stats-section .section-eyebrow {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.15);
-  color: var(--accent-light);
-}
-
-.stats-section .section-title {
-  color: #FFFFFF;
-}
-
-.stats-section .section-subtitle {
-  color: rgba(255,255,255,0.65);
-}
-
-.live-indicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.15);
-  border-radius: 50px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: rgba(255,255,255,0.8);
-  margin-top: 16px;
-}
-
-.live-indicator .dot {
-  width: 7px; height: 7px;
-  background: #FF6B6B;
-  border-radius: 50%;
-  animation: pulse 1.5s infinite;
-}
-
-.live-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 24px;
-}
-
-.live-stat {
-  text-align: center;
-  padding: 32px 20px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-md);
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-}
-
-.live-stat:hover {
-  transform: translateY(-4px);
-  background: rgba(255, 255, 255, 0.1);
-  border-color: var(--accent);
-}
-
-.live-stat-icon {
-  width: 48px; height: 48px;
-  border-radius: 12px;
-  background: rgba(196, 149, 106, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent-light);
-  font-size: 1.1rem;
-  margin: 0 auto 16px;
-}
-
-.live-stat-value {
-  font-family: 'Playfair Display', serif;
-  font-size: 2.4rem;
-  font-weight: 700;
-  color: #FFFFFF;
-  line-height: 1;
-  margin-bottom: 8px;
-}
-
-.live-stat-label {
-  font-size: 0.78rem;
-  color: rgba(255,255,255,0.55);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-/* ============================================
-   ELECTIONS PREVIEW
-   ============================================ */
-.elections-section {
-  background: var(--bg-main);
-}
-
-.elections-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-
-.election-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 32px;
-  transition: all 0.4s var(--ease);
-  position: relative;
-  overflow: hidden;
-}
-
-.election-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--accent);
-}
-
-.election-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 14px;
-  border-radius: 50px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  margin-bottom: 20px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.election-status.live {
-  background: rgba(196, 75, 75, 0.1);
-  color: var(--danger);
-}
-
-.election-status.live::before {
-  content: '';
-  width: 6px; height: 6px;
-  background: var(--danger);
-  border-radius: 50%;
-  animation: pulse 1.5s infinite;
-}
-
-.election-status.upcoming {
-  background: rgba(212, 160, 60, 0.1);
-  color: var(--warning);
-}
-
-.election-status.completed {
-  background: rgba(45, 139, 111, 0.1);
-  color: var(--success);
-}
-
-.election-card h3 {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--text-main);
-  margin-bottom: 12px;
-}
-
-.election-card p {
-  color: var(--text-sec);
-  font-size: 0.88rem;
-  margin-bottom: 20px;
-  line-height: 1.6;
-}
-
-.election-meta {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.election-meta span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.election-meta i { color: var(--accent); }
-
-.election-progress {
-  margin-bottom: 24px;
-}
-
-.progress-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  color: var(--text-sec);
-  margin-bottom: 8px;
-  font-weight: 600;
-}
-
-.progress-track {
-  height: 6px;
-  background: var(--bg-surface-alt);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.progress-bar {
-  height: 100%;
-  background: linear-gradient(90deg, var(--primary), var(--accent));
-  border-radius: 3px;
-  transition: width 1.5s var(--ease);
-}
-
-/* ============================================
-   SECURITY SECTION
-   ============================================ */
-.security-section {
-  background: var(--bg-surface);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.security-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  align-items: center;
-}
-
-.security-visual {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 420px;
-}
-
-.shield-container {
-  position: relative;
-  width: 280px;
-  height: 280px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.shield-core {
-  width: 140px; height: 140px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-light));
-  border-radius: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent-light);
-  font-size: 3.5rem;
-  box-shadow: 0 20px 60px rgba(30, 58, 95, 0.4);
-  position: relative;
-  z-index: 2;
-  animation: shieldPulse 4s ease-in-out infinite;
-}
-
-@keyframes shieldPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.04); }
-}
-
-.shield-ring {
-  position: absolute;
-  border: 1.5px solid var(--accent);
-  border-radius: 50%;
-  opacity: 0.2;
-  animation: ringExpand 4s ease-out infinite;
-}
-
-.shield-ring:nth-child(2) {
-  width: 200px; height: 200px;
-  animation-delay: 0s;
-}
-
-.shield-ring:nth-child(3) {
-  width: 260px; height: 260px;
-  animation-delay: 1.3s;
-}
-
-.shield-ring:nth-child(4) {
-  width: 320px; height: 320px;
-  animation-delay: 2.6s;
-}
-
-@keyframes ringExpand {
-  0% { transform: scale(0.85); opacity: 0.4; }
-  100% { transform: scale(1.2); opacity: 0; }
-}
-
-.security-content .section-eyebrow {
-  margin-bottom: 20px;
-}
-
-.security-content h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  margin-bottom: 16px;
-  color: var(--text-main);
-}
-
-.security-content > p {
-  font-size: 1rem;
-  color: var(--text-sec);
-  line-height: 1.7;
-  margin-bottom: 36px;
-}
-
-.security-features {
-  display: grid;
-  gap: 16px;
-}
-
-.security-feature {
-  display: flex;
-  gap: 18px;
-  padding: 20px;
-  background: var(--bg-main);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  transition: all 0.3s ease;
-}
-
-.security-feature:hover {
-  border-color: var(--accent);
-  transform: translateX(4px);
-  box-shadow: var(--shadow-sm);
-}
-
-.security-feature-icon {
-  width: 44px; height: 44px;
-  border-radius: 10px;
-  background: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent-light);
-  font-size: 0.95rem;
-  flex-shrink: 0;
-}
-
-.security-feature h4 {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text-main);
-  margin-bottom: 4px;
-}
-
-.security-feature p {
-  font-size: 0.82rem;
-  color: var(--text-sec);
-  line-height: 1.6;
-}
-
-/* ============================================
-   FAQ SECTION
-   ============================================ */
-.faq-section {
-  background: var(--bg-main);
-}
-
-.faq-container {
-  max-width: 760px;
-  margin: 0 auto;
-}
-
-.faq-item {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  margin-bottom: 12px;
-  overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.faq-item:hover {
-  border-color: var(--accent);
-}
-
-.faq-item.active {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-sm);
-}
-
-.faq-question {
-  width: 100%;
-  padding: 22px 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  text-align: left;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--text-main);
-  transition: all 0.2s;
-}
-
-.faq-question:hover {
-  background: var(--bg-surface-alt);
-}
-
-.faq-icon {
-  width: 32px; height: 32px;
-  border-radius: 8px;
-  background: var(--bg-surface-alt);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent);
-  font-size: 0.8rem;
-  transition: all 0.3s;
-  flex-shrink: 0;
-}
-
-.faq-item.active .faq-icon {
-  background: var(--accent);
-  color: white;
-  transform: rotate(45deg);
-}
-
-.faq-answer {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.4s var(--ease);
-}
-
-.faq-item.active .faq-answer {
-  max-height: 300px;
-}
-
-.faq-answer-inner {
-  padding: 0 28px 22px;
-  font-size: 0.9rem;
-  color: var(--text-sec);
-  line-height: 1.8;
-}
-
-/* ============================================
-   CTA SECTION
-   ============================================ */
-.cta-section {
-  padding: 100px 0;
-  background: var(--bg-surface);
-  border-top: 1px solid var(--border);
-}
-
-.cta-card {
-  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-  border-radius: var(--radius-xl);
-  padding: 80px 48px;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-
-.cta-card::before {
-  content: '';
-  position: absolute;
-  top: -30%; right: -10%;
-  width: 400px; height: 400px;
-  background: radial-gradient(circle, rgba(196, 149, 106, 0.2), transparent 70%);
-  pointer-events: none;
-}
-
-.cta-card::after {
-  content: '';
-  position: absolute;
-  bottom: -30%; left: -10%;
-  width: 400px; height: 400px;
-  background: radial-gradient(circle, rgba(45, 95, 138, 0.3), transparent 70%);
-  pointer-events: none;
-}
-
-.cta-content {
-  position: relative;
-  z-index: 1;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.cta-icon {
-  width: 72px; height: 72px;
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.15);
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--accent-light);
-  font-size: 1.8rem;
-  margin: 0 auto 28px;
-}
-
-.cta-card h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(1.8rem, 4vw, 2.8rem);
-  font-weight: 700;
-  line-height: 1.2;
-  margin-bottom: 16px;
-  color: #FFFFFF;
-}
-
-.cta-card p {
-  font-size: 1.02rem;
-  color: rgba(255,255,255,0.65);
-  margin-bottom: 36px;
-  line-height: 1.7;
-}
-
-.cta-buttons {
-  display: flex;
-  gap: 14px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.cta-buttons .btn-accent {
-  background: var(--accent);
-  color: white;
-}
-
-.cta-buttons .btn-accent:hover {
-  background: var(--accent-light);
-}
-
-/* ============================================
-   FOOTER
-   ============================================ */
-.footer {
-  padding: 72px 0 32px;
-  background: var(--bg-hero);
-  color: rgba(240, 235, 227, 0.7);
-  position: relative;
-  z-index: 2;
-}
-
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
-  gap: 48px;
-  margin-bottom: 48px;
-}
-
-.footer-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.footer-brand .nav-brand-icon {
-  background: rgba(255,255,255,0.08);
-  color: var(--accent-light);
-}
-
-.footer-brand .nav-brand-text strong {
-  color: #FFFFFF;
-}
-
-.footer-brand .nav-brand-text span {
-  color: rgba(255,255,255,0.4);
-}
-
-.footer-brand p {
-  font-size: 0.88rem;
-  line-height: 1.7;
-  color: rgba(240, 235, 227, 0.5);
-  max-width: 320px;
-}
-
-.footer-social {
-  display: flex;
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.footer-social a {
-  width: 38px; height: 38px;
-  border-radius: 10px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(255,255,255,0.5);
-  transition: all 0.2s;
-}
-
-.footer-social a:hover {
-  background: var(--accent);
-  color: white;
-  border-color: transparent;
-  transform: translateY(-2px);
-}
-
-.footer-col h4 {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #FFFFFF;
-  margin-bottom: 20px;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-}
-
-.footer-col ul {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.footer-col a {
-  font-size: 0.88rem;
-  color: rgba(240, 235, 227, 0.5);
-  transition: color 0.2s;
-}
-
-.footer-col a:hover {
-  color: var(--accent-light);
-}
-
-.footer-bottom {
-  padding-top: 28px;
-  border-top: 1px solid rgba(255,255,255,0.08);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  font-size: 0.8rem;
-  color: rgba(240, 235, 227, 0.35);
-}
-
-.footer-bottom a {
-  color: rgba(240, 235, 227, 0.5);
-}
-
-.footer-bottom a:hover {
-  color: var(--accent-light);
-}
-
-/* ============================================
-   SCROLL ANIMATIONS
-   ============================================ */
-.reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
-}
-
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.reveal-delay-1 { transition-delay: 0.1s; }
-.reveal-delay-2 { transition-delay: 0.2s; }
-.reveal-delay-3 { transition-delay: 0.3s; }
-.reveal-delay-4 { transition-delay: 0.4s; }
-.reveal-delay-5 { transition-delay: 0.5s; }
-
-/* Parallax helper */
-.parallax-element {
-  will-change: transform;
-}
-
-/* ============================================
-   RESPONSIVE DESIGN
-   ============================================ */
-@media (max-width: 1024px) {
-  .intro-grid { grid-template-columns: 1fr; gap: 48px; }
-  .intro-visual { order: -1; max-width: 500px; margin: 0 auto; }
-  .features-grid { grid-template-columns: repeat(2, 1fr); }
-  .steps-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; }
-  .steps-grid::before { display: none; }
-  .security-grid { grid-template-columns: 1fr; gap: 48px; }
-  .security-visual { order: -1; }
-  .elections-grid { grid-template-columns: repeat(2, 1fr); }
-  .live-stats-grid { grid-template-columns: repeat(3, 1fr); }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
-}
-
-@media (max-width: 768px) {
-  .nav-links { display: none; }
-  .mobile-menu-btn { display: flex; }
-  .nav-cta span { display: none; }
-  .nav-cta { padding: 10px 14px; }
-
-  section { padding: 80px 0; }
-
-  .hero { min-height: 100svh; }
-  .hero h1 { font-size: 2.4rem; }
-  .hero-stats { gap: 24px; }
-  .hero-stat-value { font-size: 1.8rem; }
-  .hero-ctas { flex-direction: column; align-items: center; }
-  .hero-ctas .btn { width: 100%; max-width: 320px; }
-
-  .features-grid { grid-template-columns: 1fr; }
-  .steps-grid { grid-template-columns: 1fr; }
-  .elections-grid { grid-template-columns: 1fr; }
-  .live-stats-grid { grid-template-columns: repeat(2, 1fr); }
-
-  .intro-accent-card { position: relative; bottom: auto; right: auto; margin-top: 16px; }
-
-  .cta-card { padding: 48px 24px; }
-  .cta-buttons { flex-direction: column; }
-  .cta-buttons .btn { width: 100%; }
-
-  .footer-grid { grid-template-columns: 1fr; gap: 32px; }
-  .footer-bottom { flex-direction: column; text-align: center; }
-}
-
-@media (max-width: 480px) {
-  .container { padding: 0 20px; }
-  .hero h1 { font-size: 2rem; }
-  .section-title { font-size: 1.7rem; }
-  .live-stats-grid { grid-template-columns: 1fr; }
-  .shield-container { width: 220px; height: 220px; }
-  .shield-core { width: 110px; height: 110px; font-size: 2.5rem; }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* Scrollbar */
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--bg-main); }
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover { background: var(--accent); }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ISAAC Voting System • Secure Digital Democracy Platform</title>
+  <meta name="description" content="Enterprise-grade online voting platform built for trust, transparency, and accessibility.">
+  
+  <!-- Google Fonts: Crimson Text (Elegant Serif) & Inter (Clean Sans-Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* --- CSS Variables & Reset --- */
+    :root {
+      --color-bg-dark: #111111;
+      --color-bg-darker: #0a0a0a;
+      --color-bg-card: #1a1a1a;
+      --color-text-primary: #f8f9fa;
+      --color-text-secondary: #a0a0a0;
+      --color-accent: #b89b72; /* Elegant Belarosa-inspired gold/bronze */
+      --color-accent-hover: #d4b896;
+      --font-heading: 'Crimson Text', serif;
+      --font-body: 'Inter', sans-serif;
+      --transition-smooth: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--color-bg-dark);
+      color: var(--color-text-primary);
+      font-family: var(--font-body);
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* --- Typography --- */
+    h1, h2, h3, h4 {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); letter-spacing: -0.02em; }
+    h2 { font-size: clamp(2rem, 4vw, 3rem); color: var(--color-text-primary); }
+    h3 { font-size: 1.5rem; color: var(--color-text-primary); }
+    
+    p {
+      color: var(--color-text-secondary);
+      margin-bottom: 1.5rem;
+      font-size: 1.05rem;
+      font-weight: 300;
+    }
+
+    .text-accent { color: var(--color-accent); }
+
+    /* --- Layout Utilities --- */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 5%;
+    }
+
+    section {
+      padding: 8rem 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto 5rem auto;
+    }
+
+    .section-header h2 {
+      margin-bottom: 1.5rem;
+    }
+
+    .section-header h2::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 2px;
+      background: var(--color-accent);
+      margin: 1.5rem auto 0;
+    }
+
+    /* --- Buttons --- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem 2.5rem;
+      background: var(--color-accent);
+      color: var(--color-bg-dark);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      border: 1px solid var(--color-accent);
+      transition: var(--transition-smooth);
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: transparent;
+      color: var(--color-accent);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--color-text-primary);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-outline:hover {
+      background: var(--color-text-primary);
+      color: var(--color-bg-dark);
+      border-color: var(--color-text-primary);
+    }
+
+    /* --- Header & Navigation --- */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      padding: 1.5rem 0;
+      transition: var(--transition-smooth);
+      background: transparent;
+    }
+
+    header.scrolled {
+      background: rgba(17, 17, 17, 0.95);
+      backdrop-filter: blur(12px);
+      padding: 1rem 0;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: var(--font-heading);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--color-text-primary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 500;
+      transition: color 0.3s ease;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--color-accent);
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-links a:hover {
+      color: var(--color-accent);
+    }
+
+    .burger {
+      display: none;
+      cursor: pointer;
+    }
+    .burger div {
+      width: 25px;
+      height: 2px;
+      background-color: var(--color-text-primary);
+      margin: 5px 0;
+      transition: var(--transition-smooth);
+    }
+
+    /* --- Hero Section --- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      /* Elegant dark gradient overlaying a subtle texture/image */
+      background: linear-gradient(180deg, rgba(17,17,17,0.7) 0%, rgba(17,17,17,1) 100%), 
+                  url('https://images.squarespace-cdn.com/content/v1/66ed9afe04b8d40adc84377b/d4044a2e-c9a9-4bce-a95d-63b2573a8439/csm_Fruehlingwiese_9f240e446a.jpg') center/cover no-repeat;
+      background-attachment: fixed;
+      padding-top: 80px;
+    }
+
+    .hero-content {
+      max-width: 900px;
+      z-index: 2;
+    }
+
+    .hero h1 {
+      margin-bottom: 1.5rem;
+      color: var(--color-text-primary);
+    }
+
+    .hero p {
+      font-size: 1.25rem;
+      max-width: 700px;
+      margin: 0 auto 3rem auto;
+      color: #d0d0d0;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .trust-badges {
+      margin-top: 5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+      opacity: 0.6;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--color-text-secondary);
+    }
+
+    /* --- Features Grid --- */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: var(--color-bg-card);
+      padding: 3rem 2.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: var(--transition-smooth);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--color-accent);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .feature-icon {
+      font-size: 2rem;
+      color: var(--color-accent);
+      margin-bottom: 1.5rem;
+    }
+
+    /* --- Process Steps --- */
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      counter-reset: step;
+    }
+
+    .step {
+      position: relative;
+      padding: 2.5rem 2rem;
+      background: var(--color-bg-card);
+      border-left: 3px solid var(--color-accent);
+      transition: var(--transition-smooth);
+    }
+
+    .step:hover {
+      background: #222;
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: "0" counter(step);
+      font-family: var(--font-heading);
+      font-size: 3.5rem;
+      color: rgba(184, 155, 114, 0.15);
+      position: absolute;
+      top: 1rem;
+      right: 1.5rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* --- Elections & Dashboard --- */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      margin-bottom: 4rem;
+      text-align: center;
+    }
+
+    .stat-item h3 {
+      font-size: 2.5rem;
+      color: var(--color-accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-item p {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .election-card {
+      background: var(--color-bg-card);
+      padding: 3rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: var(--transition-smooth);
+    }
+
+    .election-card:hover {
+      border-color: rgba(184, 155, 114, 0.3);
+    }
+
+    .election-status {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      background: rgba(184, 155, 114, 0.15);
+      color: var(--color-accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      width: fit-content;
+    }
+
+    .election-status.completed {
+      background: rgba(76, 175, 80, 0.15);
+      color: #81c784;
+    }
+
+    .election-status.upcoming {
+      background: rgba(33, 150, 243, 0.15);
+      color: #64b5f6;
+    }
+
+    /* --- Security Section --- */
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .security-item {
+      padding: 2rem;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .security-item h4 {
+      color: var(--color-accent);
+      margin-bottom: 1rem;
+      font-family: var(--font-body);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.9rem;
+    }
+
+    /* --- FAQ Accordion --- */
+    .faq-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .faq-question {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: var(--color-text-primary);
+      font-size: 1.25rem;
+      font-family: var(--font-heading);
+      padding: 1.5rem 0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: color 0.3s ease;
+    }
+
+    .faq-question:hover {
+      color: var(--color-accent);
+    }
+
+    .faq-question::after {
+      content: '+';
+      font-size: 1.5rem;
+      color: var(--color-accent);
+      transition: transform 0.3s ease;
+      font-weight: 300;
+    }
+
+    .faq-item.active .faq-question::after {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s cubic-bezier(0, 1, 0, 1), padding 0.5s ease;
+    }
+
+    .faq-item.active .faq-answer {
+      max-height: 500px;
+      padding-bottom: 2rem;
+      transition: max-height 0.5s ease-in-out, padding 0.5s ease;
+    }
+
+    /* --- CTA Section --- */
+    .cta-section {
+      text-align: center;
+      background: var(--color-bg-darker);
+      border-top: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* --- Footer --- */
+    footer {
+      background: var(--color-bg-darker);
+      padding: 6rem 0 2rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 4rem;
+    }
+
+    .footer-col h4 {
+      color: var(--color-text-primary);
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-family: var(--font-body);
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col ul li {
+      margin-bottom: 0.85rem;
+    }
+
+    .footer-col a {
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      transition: color 0.3s ease;
+      font-size: 0.95rem;
+    }
+
+    .footer-col a:hover {
+      color: var(--color-accent);
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--color-text-secondary);
+      font-size: 0.85rem;
+    }
+
+    /* --- Scroll Animations --- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* --- Responsive Design --- */
+    @media (max-width: 968px) {
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        position: fixed;
+        right: 0;
+        top: 0;
+        height: 100vh;
+        background: var(--color-bg-darker);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        width: 80%;
+        transform: translateX(100%);
+        transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+        z-index: 999;
+        border-left: 1px solid rgba(255,255,255,0.1);
+      }
+
+      .nav-links.nav-active {
+        transform: translateX(0);
+      }
+
+      .burger {
+        display: block;
+        z-index: 1001;
+      }
+
+      .burger.toggle .line1 { transform: rotate(-45deg) translate(-5px, 5px); }
+      .burger.toggle .line2 { opacity: 0; }
+      .burger.toggle .line3 { transform: rotate(45deg) translate(-5px, -5px); }
+
+      .hero {
+        background-attachment: scroll; /* Better performance on mobile */
+      }
+
+      section {
+        padding: 5rem 0;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+    }
+  </style>
 </head>
-
 <body>
 
-<!-- ============================================
-     NAVIGATION
-     ============================================ -->
-<nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
-  <div class="container nav-inner">
-    <a href="#" class="nav-brand" aria-label="ISAAC Voting System Home">
-      <div class="nav-brand-icon"><i class="fas fa-vote-yea"></i></div>
-      <div class="nav-brand-text">
-        <strong>ISAAC Voting</strong>
-        <span>Secure Elections 2026</span>
-      </div>
-    </a>
-
-    <ul class="nav-links">
-      <li><a href="#about">About</a></li>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#how-it-works">Process</a></li>
-      <li><a href="#elections">Elections</a></li>
-      <li><a href="#security">Security</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-
-    <div class="nav-actions">
-      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
-        <i class="fas fa-moon"></i>
-      </button>
-      <a href="voter.html" class="nav-cta">
-        <i class="fas fa-arrow-right-to-bracket"></i>
-        <span>Enter Portal</span>
-      </a>
-      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
-        <i class="fas fa-bars"></i>
-      </button>
-    </div>
-  </div>
-</nav>
-
-<!-- ============================================
-     HERO SECTION — Full-screen splash
-     ============================================ -->
-<section class="hero" id="hero">
-  <div class="hero-bg">
-    <div class="hero-bg-image parallax-element" id="hero-bg-image"></div>
-    <div class="hero-bg-overlay"></div>
-    <div class="hero-bg-grain"></div>
-  </div>
-
-  <div class="hero-content">
-    <div class="hero-eyebrow">
-      <span class="live-dot"></span>
-      <span>Student Elections 2026 — Now Open</span>
-    </div>
-
-    <h1>
-      Digital Voting<br>
-      <span class="accent-text">Redefined.</span>
-    </h1>
-
-    <p class="hero-subtitle">
-      Enterprise-grade online voting platform built for trust, transparency, and accessibility. Cast your vote securely from anywhere — with military-grade encryption protecting every ballot.
-    </p>
-
-    <div class="hero-ctas">
-      <a href="voter.html" class="btn btn-accent btn-xl">
-        <i class="fas fa-check-to-slot"></i>
-        Cast Your Vote
-      </a>
-      <a href="how-it-works.html" class="btn btn-outline-light btn-xl">
-        <i class="fas fa-compass"></i>
-        How It Works
-      </a>
-    </div>
-
-    <div class="hero-stats">
-      <div class="hero-stat">
-        <div class="hero-stat-value" data-count="1050">0</div>
-        <div class="hero-stat-label">Votes Cast</div>
-      </div>
-      <div class="hero-stat">
-        <div class="hero-stat-value" data-count="99.9" data-suffix="%">0</div>
-        <div class="hero-stat-label">Uptime</div>
-      </div>
-      <div class="hero-stat">
-        <div class="hero-stat-value" data-count="256" data-suffix="-bit">0</div>
-        <div class="hero-stat-label">Encryption</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="hero-scroll-indicator">
-    <span>Scroll</span>
-    <div class="scroll-line"></div>
-  </div>
-</section>
-
-<!-- ============================================
-     TRUST BAR
-     ============================================ -->
-<div class="trust-bar">
-  <div class="container trust-bar-inner">
-    <div class="trust-label">Trusted & Certified</div>
-    <div class="trust-logos">
-      <div class="trust-item"><i class="fas fa-shield-halved"></i> ISO 27001</div>
-      <div class="trust-item"><i class="fas fa-lock"></i> SOC 2 Type II</div>
-      <div class="trust-item"><i class="fas fa-certificate"></i> GDPR</div>
-      <div class="trust-item"><i class="fas fa-check-double"></i> KPMG Audited</div>
-      <div class="trust-item"><i class="fas fa-award"></i> WCAG 2.1 AA</div>
-    </div>
-  </div>
-</div>
-
-<!-- ============================================
-     INTRO / ABOUT SECTION (BelArosa-style)
-     ============================================ -->
-<section class="intro-section" id="about">
-  <div class="container">
-    <div class="intro-grid">
-      <div class="intro-content reveal">
-        <div class="section-eyebrow">
-          <i class="fas fa-landmark"></i>
-          Our Platform
+  <!-- Header -->
+  <header id="header">
+    <div class="container">
+      <nav>
+        <a href="./index.html" class="logo">ISAAC Voting</a>
+        <ul class="nav-links">
+          <li><a href="isaac.html">About</a></li>
+          <li><a href="how-it-works.html">Features</a></li>
+          <li><a href="#process">Process</a></li>
+          <li><a href="isaac.html">Security</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="./voter.html" class="btn" style="padding: 0.6rem 1.5rem; font-size: 0.8rem;">Enter Portal</a></li>
+        </ul>
+        <div class="burger">
+          <div class="line1"></div>
+          <div class="line2"></div>
+          <div class="line3"></div>
         </div>
-        <h2>A new standard for <em>digital democracy</em></h2>
-        <p>
-          Welcome to ISAAC — an enterprise-grade voting platform designed at the intersection of security, transparency, and accessibility. Built for modern institutions that demand nothing less than excellence.
-        </p>
-        <p>
-          Leave outdated voting methods behind. Our platform delivers a sanctuary of trust where every vote is protected, every result is verifiable, and every voice is heard — regardless of where your voters are in the world.
-        </p>
-        <a href="#features" class="btn btn-primary btn-lg">
-          <i class="fas fa-arrow-right"></i>
-          Explore Features
-        </a>
-      </div>
-
-<div class="intro-visual reveal reveal-delay-2">
-  <div class="intro-image-wrapper">
-    <img src="voter2.png" alt="Person voting electronically on tablet device" style="width: 100%; height: 100%; object-fit: cover;">
-  </div>
-  <div class="intro-accent-card">
-    <div class="accent-icon"><i class="fas fa-shield-check"></i></div>
-    <div class="accent-text">
-      <span class="accent-value">100%</span>
-      <span class="accent-label">Verifiable Results</span>
+      </nav>
     </div>
-  </div>
-</div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-content reveal">
+     
+      <h1>Digital Voting,<br><span class="text-accent">Redefined.</span></h1>
+      <p>Enterprise-grade online voting platform built for trust, transparency, and accessibility. Cast your vote securely from anywhere — with military-grade encryption protecting every ballot.</p>
+      <div class="hero-buttons">
+        <a href="./voter.html" class="btn">Cast Your Vote</a>
+        <a href="./how-it-works.html" class="btn btn-outline">How It Works</a>
+      </div>
+      
+      <div class="trust-badges">
+        <span>Trusted & Certified</span>
+        <span>•</span>
+        <span>ISO 27001</span>
+        <span>•</span>
+        <span>SOC 2 Type II</span>
+        <span>•</span>
+        <span>GDPR Compliant</span>
+        <span>•</span>
+        <span>WCAG 2.1 AA</span>
+      </int>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============================================
-     FEATURES SECTION
-     ============================================ -->
-<section class="features-section" id="features">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="section-eyebrow">
-        <i class="fas fa-sparkles"></i>
-        Platform Features
+  <!-- About Section -->
+  <section id="about">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>A New Standard for <span class="text-accent">Digital Democracy</span></h2>
+        <p>Welcome to ISAAC — an enterprise-grade voting platform designed at the intersection of security, transparency, and accessibility. Built for modern institutions that demand nothing less than excellence.</p>
+        <p>Leave outdated voting methods behind. Our platform delivers a sanctuary of trust where every vote is protected, every result is verifiable, and every voice is heard — regardless of where your voters are in the world.</p>
+        <a href="#features" class="btn btn-outline" style="margin-top: 1rem;">Explore Features</a>
       </div>
-      <h2 class="section-title">Built for the Modern Voter</h2>
-      <p class="section-subtitle">
-        Every feature is designed with security, accessibility, and user experience at its core — delivering a voting experience you can trust.
-      </p>
-    </div>
+    </div.
+  </section>
 
-    <div class="features-grid">
-      <div class="feature-card reveal reveal-delay-1">
-        <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
-        <h3>Military-Grade Security</h3>
-        <p>256-bit AES encryption protects every ballot. Multi-factor authentication and zero-knowledge proofs ensure your vote remains anonymous and tamper-proof.</p>
+  <!-- Features Section -->
+  <section id="features" style="background: var(--color-bg-darker);">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>Platform Features</h2>
+        <p>Every feature is designed with security, accessibility, and user experience at its core — delivering a voting experience you can trust.</p>
       </div>
-
-      <div class="feature-card reveal reveal-delay-2">
-        <div class="feature-icon"><i class="fas fa-eye"></i></div>
-        <h3>Full Transparency</h3>
-        <p>Real-time audit trails, publicly verifiable results, and blockchain-backed receipts. Every vote is traceable without compromising voter privacy.</p>
-      </div>
-
-      <div class="feature-card reveal reveal-delay-3">
-        <div class="feature-icon"><i class="fas fa-universal-access"></i></div>
-        <h3>Universal Accessibility</h3>
-        <p>WCAG 2.1 AA compliant with screen reader support, keyboard navigation, multi-language options, and adaptive interfaces for every voter.</p>
-      </div>
-
-      <div class="feature-card reveal reveal-delay-1">
-        <div class="feature-icon"><i class="fas fa-bolt"></i></div>
-        <h3>Real-Time Results</h3>
-        <p>Watch election results update live with interactive charts and detailed analytics. Complete transparency from the first vote to the final count.</p>
-      </div>
-
-      <div class="feature-card reveal reveal-delay-2">
-        <div class="feature-icon"><i class="fas fa-mobile-screen"></i></div>
-        <h3>Mobile-First Design</h3>
-        <p>Vote seamlessly from any device — phone, tablet, or desktop. Optimized for speed with offline capabilities and instant synchronization.</p>
-      </div>
-
-      <div class="feature-card reveal reveal-delay-3">
-        <div class="feature-icon"><i class="fas fa-clock-rotate-left"></i></div>
-        <h3>Complete Audit Trail</h3>
-        <p>Every action is logged with cryptographic timestamps. Independent auditors can verify election integrity without accessing voter identities.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================
-     HOW IT WORKS
-     ============================================ -->
-<section class="steps-section" id="how-it-works">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="section-eyebrow">
-        <i class="fas fa-route"></i>
-        Simple Process
-      </div>
-      <h2 class="section-title">Vote in 4 Simple Steps</h2>
-      <p class="section-subtitle">
-        From verification to confirmation — our streamlined workflow gets you from login to ballot in under 60 seconds.
-      </p>
-    </div>
-
-    <div class="steps-grid">
-      <div class="step-card reveal reveal-delay-1">
-        <div class="step-number">1</div>
-        <div class="step-icon"><i class="fas fa-fingerprint"></i></div>
-        <h3>Verify Identity</h3>
-        <p>Enter your unique voter ID and complete secure multi-factor authentication to access the voting portal.</p>
-      </div>
-
-      <div class="step-card reveal reveal-delay-2">
-        <div class="step-number">2</div>
-        <div class="step-icon"><i class="fas fa-users-viewfinder"></i></div>
-        <h3>Review Candidates</h3>
-        <p>Browse detailed candidate profiles, read manifestos, and compare positions across all open elections.</p>
-      </div>
-
-      <div class="step-card reveal reveal-delay-3">
-        <div class="step-number">3</div>
-        <div class="step-icon"><i class="fas fa-check-to-slot"></i></div>
-        <h3>Cast Your Vote</h3>
-        <p>Select your preferred candidates with our intuitive interface. Review your choices before final submission.</p>
-      </div>
-
-      <div class="step-card reveal reveal-delay-4">
-        <div class="step-number">4</div>
-        <div class="step-icon"><i class="fas fa-receipt"></i></div>
-        <h3>Get Receipt</h3>
-        <p>Receive a cryptographically signed receipt confirming your vote was recorded. Track it in real-time.</p>
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <div class="feature-icon">🛡️</div>
+          <h3>Military-Grade Security</h3>
+          <p>256-bit AES encryption protects every ballot. Multi-factor authentication and zero-knowledge proofs ensure your vote remains anonymous and tamper-proof.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">👁️</div>
+          <h3>Full Transparency</h3>
+          <p>Real-time audit trails, publicly verifiable results, and blockchain-backed receipts. Every vote is traceable without compromising voter privacy.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">♿</div>
+          <h3>Universal Accessibility</h3>
+          <p>WCAG 2.1 AA compliant with screen reader support, keyboard navigation, multi-language options, and adaptive interfaces for every voter.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">📊</div>
+          <h3>Real-Time Results</h3>
+          <p>Watch election results update live with interactive charts and detailed analytics. Complete transparency from the first vote to the final count.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">📱</div>
+          <h3>Mobile-First Design</h3>
+          <p>Vote seamlessly from any device — phone, tablet, or desktop. Optimized for speed with offline capabilities and instant synchronization.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon">📜</div>
+          <h3>Complete Audit Trail</h3>
+          <p>Every action is logged with cryptographic timestamps. Independent auditors can verify election integrity without accessing voter identities.</p>
+        </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============================================
-     LIVE STATS
-     ============================================ -->
-<section class="stats-section">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="section-eyebrow">
-        <i class="fas fa-chart-line"></i>
-        Live Dashboard
+  <!-- Process Section -->
+  <section id="process">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>Vote in 4 Simple Steps</h2>
+        <p>From verification to confirmation — our streamlined workflow gets you from login to ballot in under 60 seconds.</p>
       </div>
-      <h2 class="section-title">Election Dashboard</h2>
-      <p class="section-subtitle">
-        Real-time election data, updated every second. Complete transparency from start to finish.
-      </p>
-      <div class="live-indicator">
-        <span class="dot"></span>
-        LIVE DATA
+      <div class="process-steps">
+        <div class="step reveal">
+          <h3>Verify Identity</h3>
+          <p>Enter your unique voter ID and complete secure multi-factor authentication to access the voting portal.</p>
+        </div>
+        <div class="step reveal">
+          <h3>Review Candidates</h3>
+          <p>Browse detailed candidate profiles, read manifestos, and compare positions across all open elections.</p>
+        </div>
+        <div class="step reveal">
+          <h3>Cast Your Vote</h3>
+          <p>Select your preferred candidates with our intuitive interface. Review your choices before final submission.</p>
+        </div>
+        <div class="step reveal">
+          <h3>Get Receipt</h3>
+          <p>Receive a cryptographically signed receipt confirming your vote was recorded. Track it in real-time.</p>
+        </div>
       </div>
     </div>
+  </section>
 
-    <div class="live-stats-grid">
-      <div class="live-stat reveal reveal-delay-1">
-        <div class="live-stat-icon"><i class="fas fa-users"></i></div>
-        <div class="live-stat-value" data-count="12847">0</div>
-        <div class="live-stat-label">Total Votes</div>
+  <!-- Elections Section -->
+  <section id="elections" style="background: var(--color-bg-darker);">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>Active Elections</h2>
+        <p>Stay informed about all active and upcoming elections. Your participation shapes our community's future.</p>
       </div>
-      <div class="live-stat reveal reveal-delay-2">
-        <div class="live-stat-icon"><i class="fas fa-user-check"></i></div>
-        <div class="live-stat-value" data-count="8924">0</div>
-        <div class="live-stat-label">Registered Voters</div>
+      
+      <div class="stats-bar reveal">
+        <div class="stat-item">
+          <h3>1,050</h3>
+          <p>Registered Voters</p>
+        </div>
+        <div class="stat-item">
+          <h3>72%</h3>
+          <p>Voter Turnout</p>
+        </div>
+        <div class="stat-item">
+          <h3>10</h3>
+          <p>Open Positions</p>
+        </div>
+        <div class="stat-item">
+          <h3>24</h3>
+          <p>Candidates</p>
+        </div>
       </div>
-      <div class="live-stat reveal reveal-delay-3">
-        <div class="live-stat-icon"><i class="fas fa-chart-pie"></i></div>
-        <div class="live-stat-value" data-count="72" data-suffix="%">0</div>
-        <div class="live-stat-label">Voter Turnout</div>
-      </div>
-      <div class="live-stat reveal reveal-delay-4">
-        <div class="live-stat-icon"><i class="fas fa-briefcase"></i></div>
-        <div class="live-stat-value" data-count="10">0</div>
-        <div class="live-stat-label">Open Positions</div>
-      </div>
-      <div class="live-stat reveal reveal-delay-5">
-        <div class="live-stat-icon"><i class="fas fa-user-tie"></i></div>
-        <div class="live-stat-value" data-count="40">0</div>
-        <div class="live-stat-label">Candidates</div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- ============================================
-     ELECTIONS PREVIEW
-     ============================================ -->
-<section class="elections-section" id="elections">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="section-eyebrow">
-        <i class="fas fa-calendar-days"></i>
-        Active Elections
-      </div>
-      <h2 class="section-title">Current & Upcoming Elections</h2>
-      <p class="section-subtitle">
-        Stay informed about all active and upcoming elections. Your participation shapes our community's future.
-      </p>
-    </div>
-
-    <div class="elections-grid">
-      <div class="election-card reveal reveal-delay-1">
-        <div class="election-status live">LIVE NOW</div>
+      <div class="election-card reveal">
+        <span class="election-status">Live Now</span>
         <h3>Student Elections 2026</h3>
         <p>The official annual student leadership election. Vote for your preferred candidates across 10 executive positions.</p>
-        <div class="election-meta">
-          <span><i class="fas fa-calendar"></i> June 1 – June 15, 2026</span>
-          <span><i class="fas fa-clock"></i> 24/7 Access</span>
+        <div style="display: flex; gap: 2rem; margin-top: 1rem; flex-wrap: wrap;">
+          <span>📅 June 1 – June 15, 2026</span>
+          <span>🔓 24/7 Access</span>
+          <span>📈 Voter Turnout: 72% Complete</span>
         </div>
-        <div class="election-progress">
-          <div class="progress-header">
-            <span>Voter Turnout</span>
-            <span>72% Complete</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-bar" style="width: 72%;"></div>
-          </div>
-        </div>
-        <a href="voter.html" class="btn btn-primary" style="width: 100%;">
-          <i class="fas fa-check-to-slot"></i> Vote Now
-        </a>
+        <a href="./voter.html" class="btn" style="width: fit-content; margin-top: 1.5rem;">Vote Now</a>
       </div>
 
-      <div class="election-card reveal reveal-delay-2">
-        <div class="election-status upcoming"><i class="fas fa-clock"></i> Upcoming</div>
+      <div class="election-card reveal">
+        <span class="election-status upcoming">Upcoming</span>
         <h3>House Captain Elections</h3>
         <p>Elect leaders for each residential house for the 2026/2027 academic year. Four houses, four leaders.</p>
-        <div class="election-meta">
-          <span><i class="fas fa-calendar"></i> July 10, 2026</span>
-          <span><i class="fas fa-users"></i> 4 Houses</span>
+        <div style="display: flex; gap: 2rem; margin-top: 1rem; flex-wrap: wrap;">
+          <span>📅 July 10, 2026</span>
+          <span>🏠 4 Houses</span>
+          <span>📝 Registration: 45% Complete</span>
         </div>
-        <div class="election-progress">
-          <div class="progress-header">
-            <span>Registration</span>
-            <span>45% Complete</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-bar" style="width: 45%;"></div>
-          </div>
-        </div>
-        <button class="btn btn-outline" style="width: 100%;">
-          <i class="fas fa-bell"></i> Set Reminder
-        </button>
+        <a href="#" class="btn btn-outline" style="width: fit-content; margin-top: 1.5rem;">Set Reminder</a>
       </div>
 
-      <div class="election-card reveal reveal-delay-3">
-        <div class="election-status completed"><i class="fas fa-check"></i> Completed</div>
+      <div class="election-card reveal">
+        <span class="election-status completed">Completed</span>
         <h3>Budget Referendum 2026</h3>
         <p>Student-approved allocation of the annual student union budget for 2026. Results officially certified.</p>
-        <div class="election-meta">
-          <span><i class="fas fa-calendar"></i> May 20, 2026</span>
-          <span><i class="fas fa-chart-pie"></i> 78% Turnout</span>
+        <div style="display: flex; gap: 2rem; margin-top: 1rem; flex-wrap: wrap;">
+          <span>📅 May 20, 2026</span>
+          <span>📈 78% Turnout</span>
+          <span>✅ Completion: 100%</span>
         </div>
-        <div class="election-progress">
-          <div class="progress-header">
-            <span>Completion</span>
-            <span>100%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-bar" style="width: 100%;"></div>
-          </div>
-        </div>
-        <button class="btn btn-outline" style="width: 100%;" onclick="location.href='voter.html#results'">
-          <i class="fas fa-chart-column"></i> View Results
-        </button>
+        <a href="./admin.html" class="btn btn-outline" style="width: fit-content; margin-top: 1.5rem;">View Results</a>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============================================
-     SECURITY SECTION
-     ============================================ -->
-<section class="security-section" id="security">
-  <div class="container">
-    <div class="security-grid">
-      <div class="security-visual reveal">
-        <div class="shield-container">
-          <div class="shield-core">
-            <i class="fas fa-shield-halved"></i>
-          </div>
-          <div class="shield-ring"></div>
-          <div class="shield-ring"></div>
-          <div class="shield-ring"></div>
+  <!-- Security Section -->
+  <section id="security">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>Enterprise-Grade Security <span class="text-accent">You Can Trust</span></h2>
+        <p>Your vote is protected by multiple layers of security, from end-to-end encryption to independent audits.</p>
+      </div>
+      <div class="security-grid">
+        <div class="security-item reveal">
+          <h4>End-to-End Encryption</h4>
+          <p>256-bit AES encryption protects your ballot from the moment you cast it until it's counted.</p>
+        </div>
+        <div class="security-item reveal">
+          <h4>Multi-Factor Authentication</h4>
+          <p>Multiple identity verification layers ensure only eligible voters can access the ballot.</p>
+        </div>
+        <div class="security-item reveal">
+          <h4>Anonymous Ballots</h4>
+          <p>Zero-knowledge proofs verify eligibility without revealing voter identity or choices.</p>
+        </div>
+        <div class="security-item reveal">
+          <h4>Independent Audits</h4>
+          <p>Regular third-party security audits and penetration testing by certified firms.</p>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="security-content reveal reveal-delay-2">
-        <div class="section-eyebrow">
-          <i class="fas fa-lock"></i>
-          Security First
+  <!-- FAQ Section -->
+  <section id="faq" style="background: var(--color-bg-darker);">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2>Frequently Asked Questions</h2>
+        <p>Everything you need to know about voting securely and confidently on our platform.</p>
+      </div>
+      <div class="faq-container">
+        <div class="faq-item reveal">
+          <button class="faq-question">Is my vote really anonymous?</button>
+          <div class="faq-answer">
+            <p>Yes, absolutely. We use advanced cryptographic techniques including zero-knowledge proofs that verify your eligibility to vote without ever linking your identity to your ballot. Even our system administrators cannot see how you voted. Your privacy is mathematically guaranteed.</p>
+          </div>
         </div>
-        <h2>Enterprise-Grade Security You Can Trust</h2>
-        <p>
-          Your vote is protected by multiple layers of security, from end-to-end encryption to independent audits.
+        <div class="faq-item reveal">
+          <button class="faq-question">What devices can I use to vote?</button>
+          <div class="faq-answer">
+            <p>You can vote from any modern device with an internet connection — smartphones (iOS & Android), tablets, laptops, or desktop computers. Our platform is fully responsive and works with all major browsers including Chrome, Firefox, Safari, and Edge.</p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question">Can I change my vote after submitting?</button>
+          <div class="faq-answer">
+            <p>For security and audit integrity, votes cannot be changed once submitted. This ensures the integrity of the election process. However, you can review all your selections carefully before final submission in our confirmation screen.</p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question">How do I know my vote was counted?</button>
+          <div class="faq-answer">
+            <p>After submitting your vote, you'll receive a unique cryptographically signed receipt with a tracking ID. You can use this receipt to verify that your ballot was included in the final count without revealing your choices.</p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question">What if I forget my voter ID?</button>
+          <div class="faq-answer">
+            <p>Contact your election administrator or visit the student services office with valid identification. They can verify your identity and provide your voter credentials through a secure recovery process.</p>
+          </div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-question">Is the platform accessible for voters with disabilities?</button>
+          <div class="faq-answer">
+            <p>Yes! Our platform is WCAG 2.1 AA compliant and includes full screen reader support, keyboard navigation, high contrast modes, adjustable text sizes, and multi-language support.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container reveal">
+      <h2>Your Voice Matters. <span class="text-accent">Make It Count.</span></h2>
+      <p style="max-width: 600px; margin: 0 auto 2.5rem auto;">Join thousands of voters who have already cast their ballots in the Student Elections 2026. Secure, transparent, and democratic — voting has never been this easy.</p>
+      <div class="hero-buttons">
+        <a href="./voter.html" class="btn">Enter Voting Portal</a>
+        <a href="./admin.html" class="btn btn-outline">Admin Access</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="./index.html" class="logo" style="display: inline-block; margin-bottom: 1.5rem;">ISAAC Voting</a>
+          <p>Enterprise-grade online voting platform built for trust, transparency, and accessibility. Empowering democratic participation in the digital age.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="./voter.html">Voter Portal</a></li>
+            <li><a href="./admin.html">Admin Panel</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#security">Security</a></li>
+            <li><a href="#elections">Elections</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="./how-it-works.html">How It Works</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="./isaac.html">Documentation</a></li>
+            <li><a href="#">API Reference</a></li>
+            <li><a href="#">Status Page</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+            <li><a href="#">Accessibility</a></li>
+            <li><a href="#">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 ISAAC Voting System · Build 3.0 · All rights reserved</p>
+        <p style="margin-top: 0.5rem;">
+          <a href="#" style="color: var(--color-text-secondary); margin: 0 0.5rem;">Privacy</a> · 
+          <a href="#" style="color: var(--color-text-secondary); margin: 0 0.5rem;">Terms</a> · 
+          <a href="#" style="color: var(--color-text-secondary); margin: 0 0.5rem;">Cookies</a>
         </p>
-
-        <div class="security-features">
-          <div class="security-feature">
-            <div class="security-feature-icon"><i class="fas fa-lock"></i></div>
-            <div>
-              <h4>End-to-End Encryption</h4>
-              <p>256-bit AES encryption protects your ballot from the moment you cast it until it's counted.</p>
-            </div>
-          </div>
-
-          <div class="security-feature">
-            <div class="security-feature-icon"><i class="fas fa-fingerprint"></i></div>
-            <div>
-              <h4>Multi-Factor Authentication</h4>
-              <p>Multiple identity verification layers ensure only eligible voters can access the ballot.</p>
-            </div>
-          </div>
-
-          <div class="security-feature">
-            <div class="security-feature-icon"><i class="fas fa-user-secret"></i></div>
-            <div>
-              <h4>Anonymous Ballots</h4>
-              <p>Zero-knowledge proofs verify eligibility without revealing voter identity or choices.</p>
-            </div>
-          </div>
-
-          <div class="security-feature">
-            <div class="security-feature-icon"><i class="fas fa-microscope"></i></div>
-            <div>
-              <h4>Independent Audits</h4>
-              <p>Regular third-party security audits and penetration testing by certified firms.</p>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
-  </div>
-</section>
+  </footer>
 
-<!-- ============================================
-     FAQ SECTION
-     ============================================ -->
-<section class="faq-section" id="faq">
-  <div class="container">
-    <div class="section-header reveal">
-      <div class="section-eyebrow">
-        <i class="fas fa-circle-question"></i>
-        FAQ
-      </div>
-      <h2 class="section-title">Frequently Asked Questions</h2>
-      <p class="section-subtitle">
-        Everything you need to know about voting securely and confidently on our platform.
-      </p>
-    </div>
+  <!-- JavaScript for Interactions -->
+  <script>
+    // 1. Header Scroll Effect
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
 
-    <div class="faq-container">
-      <div class="faq-item reveal">
-        <button class="faq-question" aria-expanded="false">
-          <span>Is my vote really anonymous?</span>
-          <span class="faq-icon"><i class="fas fa-plus"></i></span>
-        </button>
-        <div class="faq-answer">
-          <div class="faq-answer-inner">
-            Yes, absolutely. We use advanced cryptographic techniques including zero-knowledge proofs that verify your eligibility to vote without ever linking your identity to your ballot. Even our system administrators cannot see how you voted. Your privacy is mathematically guaranteed.
-          </div>
-        </div>
-      </div>
+    // 2. Mobile Menu Toggle
+    const burger = document.querySelector('.burger');
+    const nav = document.querySelector('.nav-links');
+    const navLinks = document.querySelectorAll('.nav-links li');
 
-      <div class="faq-item reveal">
-        <button class="faq-question" aria-expanded="false">
-          <span>What devices can I use to vote?</span>
-          <span class="faq-icon"><i class="fas fa-plus"></i></span>
-        </button>
-        <div class="faq-answer">
-          <div class="faq-answer-inner">
-            You can vote from any modern device with an internet connection — smartphones (iOS & Android), tablets, laptops, or desktop computers. Our platform is fully responsive and works with all major browsers including Chrome, Firefox, Safari, and Edge.
-          </div>
-        </div>
-      </div>
+    burger.addEventListener('click', () => {
+      nav.classList.toggle('nav-active');
+      burger.classList.toggle('toggle');
+    });
 
-      <div class="faq-item reveal">
-        <button class="faq-question" aria-expanded="false">
-          <span>Can I change my vote after submitting?</span>
-          <span class="faq-icon"><i class="fas fa-plus"></i></span>
-        </button>
-        <div class="faq-answer">
-          <div class="faq-answer-inner">
-            For security and audit integrity, votes cannot be changed once submitted. This ensures the integrity of the election process. However, you can review all your selections carefully before final submission in our confirmation screen.
-          </div>
-        </div>
-      </div>
+    // Close mobile menu when a link is clicked
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        nav.classList.remove('nav-active');
+        burger.classList.remove('toggle');
+      });
+    });
 
-      <div class="faq-item reveal">
-        <button class="faq-question" aria-expanded="false">
-          <span>How do I know my vote was counted?</span>
-          <span class="faq-icon"><i class="fas fa-plus"></i></span>
-        </button>
-        <div class="faq-answer">
-          <div class="faq-answer-inner">
-            After submitting your vote, you'll receive a unique cryptographically signed receipt with a tracking ID. You can use this receipt to verify that your ballot was included in the final count without revealing your choices.
-          </div>
-        </div>
-      </div>
+    // 3. Scroll Reveal Animation (Intersection Observer)
+    const revealElements = document.querySelectorAll('.reveal');
 
-      <div class="faq-item reveal">
-        <button class="faq-question" aria-expanded="false">
-          <span>What if I forget my voter ID?</span>
-          <span class="faq-icon"><i class="fas fa-plus"></i></span>
-        </button>
-        <div class="faq-answer">
-          <div class="faq-answer-inner">
-            Contact your election administrator or visit the student services office with valid identification. They can verify your identity and provide your voter credentials through a secure recovery process.
-          </div>
-        </div>
-      </div>
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target); // Only animate once
+        }
+        });
+    }, {
+      root: null,
+      threshold: 0.15, // Trigger when 15% of the element is visible
+      rootMargin: "0px 0px -50px 0px"
+    });
 
-      <div class="faq-item reveal">
-        <button class="faq-question" aria-expanded="false">
-          <span>Is the platform accessible for voters with disabilities?</span>
-          <span class="faq-icon"><i class="fas fa-plus"></i></span>
-        </button>
-        <div class="faq-answer">
-          <div class="faq-answer-inner">
-            Yes! Our platform is WCAG 2.1 AA compliant and includes full screen reader support, keyboard navigation, high contrast modes, adjustable text sizes, and multi-language support.
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+    revealElements.forEach(el => {
+      revealObserver.observe(el);
+    });
 
-<!-- ============================================
-     CTA SECTION
-     ============================================ -->
-<section class="cta-section">
-  <div class="container">
-    <div class="cta-card reveal">
-      <div class="cta-content">
-        <div class="cta-icon">
-          <i class="fas fa-vote-yea"></i>
-        </div>
-        <h2>Your Voice Matters.<br>Make It Count.</h2>
-        <p>
-          Join thousands of voters who have already cast their ballots in the Student Elections 2026.
-          Secure, transparent, and democratic — voting has never been this easy.
-        </p>
-        <div class="cta-buttons">
-          <a href="voter.html" class="btn btn-accent btn-xl">
-            <i class="fas fa-check-to-slot"></i>
-            Enter Voting Portal
-          </a>
-          <a href="admin.html" class="btn btn-outline-light btn-xl">
-            <i class="fas fa-user-shield"></i>
-            Admin Access
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+    // 4. FAQ Accordion
+    const faqQuestions = document.querySelectorAll('.faq-question');
+    faqQuestions.forEach(question => {
+      question.addEventListener('click', () => {
+        const item = question.parentElement;
+        const isActive = item.classList.contains('active');
+        
+        // Close all other items
+        document.querySelectorAll('.faq-item').forEach(faq => {
+          faq.classList.remove('active');
+        });
 
-<!-- ============================================
-     FOOTER
-     ============================================ -->
-<footer class="footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <a href="#" class="nav-brand">
-          <div class="nav-brand-icon"><i class="fas fa-vote-yea"></i></div>
-          <div class="nav-brand-text">
-            <strong>ISAAC Voting</strong>
-            <span>Secure Elections 2026</span>
-          </div>
-        </a>
-        <p>Enterprise-grade online voting platform built for trust, transparency, and accessibility. Empowering democratic participation in the digital age.</p>
-        <div class="footer-social">
-          <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
-          <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-          <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
-          <a href="#" aria-label="Email"><i class="fas fa-envelope"></i></a>
-        </div>
-      </div>
-
-      <div class="footer-col">
-        <h4>Platform</h4>
-        <ul>
-          <li><a href="voter.html">Voter Portal</a></li>
-          <li><a href="admin.html">Admin Panel</a></li>
-          <li><a href="#features">Features</a></li>
-          <li><a href="#security">Security</a></li>
-          <li><a href="#elections">Elections</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4>Resources</h4>
-        <ul>
-          <li><a href="how-it-works.html">How It Works</a></li>
-          <li><a href="#faq">FAQ</a></li>
-          <li><a href="isaac.html">Documentation</a></li>
-          <li><a href="#">API Reference</a></li>
-          <li><a href="#">Status Page</a></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4>Legal</h4>
-        <ul>
-          <li><a href="#">Privacy Policy</a></li>
-          <li><a href="#">Terms of Service</a></li>
-          <li><a href="#">Cookie Policy</a></li>
-          <li><a href="#">Accessibility</a></li>
-          <li><a href="#">Contact Us</a></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <div>© 2026 ISAAC Voting System · Build 3.0 · All rights reserved</div>
-      <div>
-        <a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Cookies</a>
-      </div>
-    </div>
-  </div>
-</footer>
-
-<script>
-/* ============================================
-   SET HERO BACKGROUND — Uses the generated ballot box image
-   ============================================ */
-// The hero background uses the generated splash image
-// Replace this URL with your actual hosted image URL
-const heroBgImage = document.getElementById('hero-bg-image');
-// We'll set a fallback gradient if the image isn't loaded
-heroBgImage.style.background = `
-  linear-gradient(135deg, 
-    rgba(15, 36, 64, 0.95) 0%, 
-    rgba(30, 58, 95, 0.85) 50%, 
-    rgba(12, 21, 32, 0.95) 100%
-  )
-`;
-
-// If you have the image hosted, uncomment and set the URL:
- heroBgImage.style.backgroundImage = `url('ballot.png')`;
- heroBgImage.style.backgroundSize = 'cover';
- heroBgImage.style.backgroundPosition = 'center';
-
-/* ============================================
-   THEME TOGGLE
-   ============================================ */
-const themeToggle = document.getElementById('theme-toggle');
-const themeIcon = themeToggle.querySelector('i');
-const htmlEl = document.documentElement;
-
-const savedTheme = localStorage.getItem('theme');
-if (savedTheme === 'dark') {
-  htmlEl.setAttribute('data-theme', 'dark');
-  themeIcon.classList.replace('fa-moon', 'fa-sun');
-}
-
-themeToggle.addEventListener('click', () => {
-  const isDark = htmlEl.getAttribute('data-theme') === 'dark';
-  htmlEl.setAttribute('data-theme', isDark ? 'light' : 'dark');
-  themeIcon.classList.replace(isDark ? 'fa-sun' : 'fa-moon', isDark ? 'fa-moon' : 'fa-sun');
-  localStorage.setItem('theme', isDark ? 'light' : 'dark');
-});
-
-/* ============================================
-   NAVIGATION SCROLL EFFECT
-   ============================================ */
-const nav = document.getElementById('nav');
-window.addEventListener('scroll', () => {
-  if (window.scrollY > 80) {
-    nav.classList.add('scrolled');
-  } else {
-    nav.classList.remove('scrolled');
-  }
-});
-
-/* ============================================
-   ANIMATED COUNTERS
-   ============================================ */
-function animateCounter(el) {
-  const target = parseFloat(el.dataset.count);
-  const suffix = el.dataset.suffix || '';
-  const duration = 2200;
-  const start = performance.now();
-  const isFloat = target % 1 !== 0;
-
-  function update(now) {
-    const elapsed = now - start;
-    const progress = Math.min(elapsed / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const current = target * eased;
-
-    if (isFloat) {
-      el.textContent = current.toFixed(1) + suffix;
-    } else {
-      el.textContent = Math.floor(current).toLocaleString() + suffix;
-    }
-
-    if (progress < 1) requestAnimationFrame(update);
-    else el.textContent = (isFloat ? target.toFixed(1) : target.toLocaleString()) + suffix;
-  }
-
-  requestAnimationFrame(update);
-}
-
-/* ============================================
-   SCROLL REVEAL ANIMATIONS
-   ============================================ */
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-
-      const counters = entry.target.querySelectorAll('[data-count]');
-      counters.forEach(c => {
-        if (!c.dataset.animated) {
-          c.dataset.animated = 'true';
-          animateCounter(c);
+        // Toggle current item
+        if (!isActive) {
+          item.classList.add('active');
         }
       });
-
-      // Animate voting graph bars if present
-      const graphContainer = entry.target.querySelector('.voting-graph-container');
-      if (graphContainer) {
-        const bars = graphContainer.querySelectorAll('.vote-bar');
-        bars.forEach(bar => {
-          const width = bar.getAttribute('data-width');
-          if (width) {
-            setTimeout(() => {
-              bar.style.width = width;
-            }, 300);
-          }
-        });
-      }
-
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-document.querySelectorAll('[data-count]').forEach(el => {
-  const counterObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting && !el.dataset.animated) {
-        el.dataset.animated = 'true';
-        animateCounter(el);
-        counterObserver.unobserve(el);
-      }
     });
-  }, { threshold: 0.5 });
-  counterObserver.observe(el);
-});
-
-/* ============================================
-   FAQ ACCORDION
-   ============================================ */
-document.querySelectorAll('.faq-question').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const item = btn.parentElement;
-    const isActive = item.classList.contains('active');
-
-    document.querySelectorAll('.faq-item').forEach(i => {
-      i.classList.remove('active');
-      i.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
-    });
-
-    if (!isActive) {
-      item.classList.add('active');
-      btn.setAttribute('aria-expanded', 'true');
-    }
-  });
-});
-
-/* ============================================
-   SMOOTH SCROLL FOR ANCHOR LINKS
-   ============================================ */
-document.querySelectorAll('a[href^="#"]').forEach(link => {
-  link.addEventListener('click', (e) => {
-    const href = link.getAttribute('href');
-    if (href === '#' || href.length < 2) return;
-
-    const target = document.querySelector(href);
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  });
-});
-
-/* ============================================
-   PARALLAX EFFECT ON HERO BACKGROUND
-   ============================================ */
-const heroSection = document.querySelector('.hero');
-const heroBgEl = document.getElementById('hero-bg-image');
-
-if (heroSection && heroBgEl && window.innerWidth > 768) {
-  window.addEventListener('scroll', () => {
-    const scrolled = window.scrollY;
-    const heroHeight = heroSection.offsetHeight;
-    if (scrolled < heroHeight) {
-      const parallaxVal = scrolled * 0.35;
-      heroBgEl.style.transform = `translateY(${parallaxVal}px) scale(1.05)`;
-    }
-  }, { passive: true });
-}
-
-/* ============================================
-   MOBILE MENU
-   ============================================ */
-document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-</script>
-
+  </script>
 </body>
 </html>
-```
