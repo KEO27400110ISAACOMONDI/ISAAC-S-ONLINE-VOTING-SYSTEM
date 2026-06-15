@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project Documentation | ISAAC Voting System</title>
+<meta name="description" content="Complete technical documentation for the ISAAC Online Voting System - Architecture, features, and implementation details">
+<meta name="theme-color" content="#1E3A5F">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ============================================
+   DESIGN TOKENS & THEME SYSTEM
+   Matching BelArosa-inspired Landing Page
+   ============================================ */
+:root {
+  /* Brand palette */
+  --primary: #1E3A5F;
+  --primary-light: #2D5F8A;
+  --primary-dark: #0F2440;
+  --secondary: #4A8BC2;
+  --accent: #C4956A;
+  --accent-light: #D4A574;
+  --accent-dark: #A07850;
+  --success: #2D8B6F;
+  --warning: #D4A03C;
+  --danger: #C44B4B;
+  --info: #4A8BC2;
+  
+  /* Light theme (default) */
+  --bg-main: #FAFAF7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #F5F2ED;
+  --bg-sidebar: #FFFFFF;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-card: #FFFFFF;
+  --text-main: #1A1A1A;
+  --text-sec: #4A4A4A;
+  --text-muted: #8A8580;
+  --border: #E5E0D8;
+  --border-light: #F0ECE6;
+  --border-strong: #D5CFC5;
+  --shadow-sm: 0 2px 8px rgba(30, 58, 95, 0.06);
+  --shadow-md: 0 8px 30px rgba(30, 58, 95, 0.1);
+  --shadow-lg: 0 20px 60px rgba(30, 58, 95, 0.12);
+  --shadow-accent: 0 8px 30px rgba(196, 149, 106, 0.2);
+  
+  /* Code colors */
+  --code-bg: #1A2636;
+  --code-text: #E8E0D4;
+  --code-border: rgba(196, 149, 106, 0.2);
+  
+  /* Layout */
+  --sidebar-width: 300px;
+  --header-height: 70px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 32px;
+  
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+[data-theme="dark"] {
+  --bg-main: #0C1520;
+  --bg-surface: #141E2C;
+  --bg-surface-alt: #1A2636;
+  --bg-sidebar: #141E2C;
+  --bg-glass: rgba(12, 21, 32, 0.95);
+  --bg-card: #141E2C;
+  --text-main: #F0EBE3;
+  --text-sec: #A09888;
+  --text-muted: #6B6560;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-light: rgba(255, 255, 255, 0.04);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.4);
+  --shadow-accent: 0 8px 30px rgba(196, 149, 106, 0.15);
+  
+  --code-bg: #0F1A26;
+  --code-text: #E8E0D4;
+  --code-border: rgba(196, 149, 106, 0.15);
+}
+
+/* ============================================
+   RESET & BASE
+   ============================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+*::selection { background: var(--accent); color: white; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-main);
+  min-height: 100vh;
+  color: var(--text-main);
+  position: relative;
+  overflow-x: hidden;
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.5s ease, color 0.4s ease;
+}
+
+button, input { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+a { color: inherit; text-decoration: none; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.font-display {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* ============================================
+   PARTICLE BACKGROUND
+   ============================================ */
+#particle-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* ============================================
+   LAYOUT
+   ============================================ */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================
+   SIDEBAR
+   ============================================ */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  padding: 28px 20px;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.4s var(--ease);
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.sidebar-icon {
+  width: 42px; height: 42px;
+  background: var(--primary);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-light);
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.sidebar-brand h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.sidebar-brand span {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.sidebar-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  padding: 20px 12px 8px;
+}
+
+.nav-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  color: var(--text-sec);
+  font-weight: 500;
+  font-size: 0.88rem;
+  transition: all 0.25s ease;
+  position: relative;
+  border: 1px solid transparent;
+}
+
+.nav-item i {
+  width: 18px;
+  text-align: center;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.nav-item:hover {
+  background: var(--bg-surface-alt);
+  color: var(--text-main);
+}
+
+.nav-item.active {
+  background: var(--bg-surface-alt);
+  color: var(--text-main);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 24px;
+  background: var(--accent);
+  border-radius: 0 4px 4px 0;
+}
+
+.nav-item.home-btn {
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+  justify-content: center;
+  margin-bottom: 8px;
+  border: none;
+}
+
+.nav-item.home-btn i {
+  color: var(--accent-light);
+}
+
+.nav-item.home-btn:hover {
+  background: var(--primary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.nav-item.home-btn::before { display: none; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* ============================================
+   MAIN CONTENT
+   ============================================ */
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  padding: 40px 48px;
+  max-width: 1100px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Top Bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.breadcrumb a {
+  color: var(--accent);
+  transition: color 0.2s;
+}
+
+.breadcrumb a:hover { color: var(--accent-dark); }
+
+.breadcrumb .separator {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-btn {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: var(--bg-surface-alt);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  transition: all 0.25s ease;
+  border: 1px solid var(--border);
+}
+
+.icon-btn:hover {
+  background: var(--accent);
+  color: white;
+  border-color: transparent;
+  transform: translateY(-1px);
+}
+
+.mobile-menu-btn {
+  display: none;
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: var(--bg-surface-alt);
+  color: var(--text-main);
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  border: 1px solid var(--border);
+}
+
+/* ============================================
+   HERO SECTION
+   ============================================ */
+.doc-hero {
+  margin-bottom: 56px;
+  padding: 56px 48px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.doc-hero::before {
+  content: '';
+  position: absolute;
+  top: -30%; right: -10%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(196, 149, 106, 0.08), transparent 70%);
+  pointer-events: none;
+}
+
+.doc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-dark);
+  margin-bottom: 24px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+[data-theme="dark"] .doc-badge {
+  color: var(--accent-light);
+}
+
+.doc-hero h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  color: var(--text-main);
+}
+
+.doc-hero h1 .accent-text {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.doc-hero .lead {
+  font-size: 1.05rem;
+  color: var(--text-sec);
+  line-height: 1.7;
+  max-width: 700px;
+}
+
+.doc-meta {
+  display: flex;
+  gap: 24px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.doc-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text-sec);
+}
+
+.doc-meta-item i {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+/* ============================================
+   SECTION STYLES
+   ============================================ */
+.doc-section {
+  margin-bottom: 64px;
+  scroll-margin-top: 90px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-icon {
+  width: 48px; height: 48px;
+  background: var(--primary);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-light);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.section-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+  padding: 0;
+  border: none;
+  letter-spacing: -0.01em;
+}
+
+.section-header h2 .section-num {
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.95rem;
+  margin-right: 8px;
+  font-weight: 600;
+}
+
+/* ============================================
+   CARDS
+   ============================================ */
+.doc-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin-bottom: 20px;
+  transition: all 0.3s var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+
+.doc-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease);
+}
+
+.doc-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.doc-card:hover::before {
+  transform: scaleX(1);
+}
+
+.doc-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.doc-card h3 i {
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.doc-card p {
+  color: var(--text-sec);
+  font-size: 0.92rem;
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.doc-card p:last-child { margin-bottom: 0; }
+
+.doc-card ul, .doc-card ol {
+  margin-left: 20px;
+  margin-bottom: 12px;
+}
+
+.doc-card li {
+  color: var(--text-sec);
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.doc-card li:last-child { margin-bottom: 0; }
+
+.doc-card li strong {
+  color: var(--text-main);
+}
+
+/* Highlighted card */
+.doc-card.highlight {
+  border-left: 4px solid var(--accent);
+  background: linear-gradient(135deg, rgba(196, 149, 106, 0.05), transparent);
+}
+
+[data-theme="dark"] .doc-card.highlight {
+  background: linear-gradient(135deg, rgba(196, 149, 106, 0.08), transparent);
+}
+
+/* ============================================
+   FEATURE GRID
+   ============================================ */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  transition: all 0.3s var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease);
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.feature-card:hover::before {
+  transform: scaleX(1);
+}
+
+.feature-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+  background: var(--bg-surface-alt);
+  color: var(--primary);
+  transition: all 0.3s ease;
+}
+
+[data-theme="dark"] .feature-icon {
+  color: var(--accent-light);
+}
+
+.feature-card:hover .feature-icon {
+  background: var(--primary);
+  color: white;
+}
+
+[data-theme="dark"] .feature-card:hover .feature-icon {
+  background: var(--accent);
+  color: white;
+}
+
+.feature-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.feature-card p {
+  font-size: 0.88rem;
+  color: var(--text-sec);
+  line-height: 1.6;
+}
+
+/* ============================================
+   TECH STACK
+   ============================================ */
+.tech-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.tech-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+  transition: all 0.2s;
+}
+
+.tech-item:hover {
+  background: var(--accent);
+  color: white;
+  border-color: transparent;
+  transform: translateY(-2px);
+}
+
+.tech-item i {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.tech-item:hover i {
+  color: white;
+}
+
+/* ============================================
+   CODE BLOCKS
+   ============================================ */
+.code-block {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin: 16px 0;
+  overflow-x: auto;
+  position: relative;
+}
+
+.code-block code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--code-text);
+  line-height: 1.7;
+}
+
+.code-block .code-label {
+  position: absolute;
+  top: 10px; right: 14px;
+  font-size: 0.68rem;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+code.inline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82em;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--accent-dark);
+}
+
+[data-theme="dark"] code.inline {
+  color: var(--accent-light);
+}
+
+/* ============================================
+   STEPS LIST
+   ============================================ */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.step-item {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: all 0.3s ease;
+}
+
+.step-item:hover {
+  border-color: var(--accent);
+  transform: translateX(4px);
+  box-shadow: var(--shadow-sm);
+}
+
+.step-number {
+  width: 40px; height: 40px;
+  background: var(--primary);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-light);
+  font-weight: 700;
+  font-size: 1rem;
+  flex-shrink: 0;
+  font-family: 'Playfair Display', serif;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-content h4 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.step-content p {
+  font-size: 0.88rem;
+  color: var(--text-sec);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ============================================
+   ARCHITECTURE DIAGRAM
+   ============================================ */
+.arch-diagram {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin: 24px 0;
+  text-align: center;
+}
+
+.arch-flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.arch-node {
+  padding: 14px 20px;
+  background: var(--primary);
+  color: white;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.arch-node:hover {
+  background: var(--primary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.arch-node i {
+  color: var(--accent-light);
+}
+
+.arch-arrow {
+  color: var(--accent);
+  font-size: 1.2rem;
+}
+
+/* ============================================
+   COMPARISON BOXES
+   ============================================ */
+.comparison-box {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid;
+}
+
+.comparison-box.bad {
+  background: rgba(196, 75, 75, 0.08);
+  border-color: rgba(196, 75, 75, 0.2);
+}
+
+.comparison-box.good {
+  background: rgba(45, 139, 111, 0.08);
+  border-color: rgba(45, 139, 111, 0.2);
+}
+
+.comparison-box h4 {
+  font-family: 'Playfair Display', serif;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+.comparison-box.bad h4 { color: var(--danger); }
+.comparison-box.good h4 { color: var(--success); }
+
+.comparison-box ul {
+  font-size: 0.85rem;
+  color: var(--text-sec);
+  margin-left: 16px;
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.doc-footer {
+  margin-top: 64px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.footer-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.footer-brand i {
+  color: var(--accent);
+}
+
+.footer-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.footer-links {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.footer-links a {
+  font-size: 0.85rem;
+  color: var(--text-sec);
+  transition: color 0.2s;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+}
+
+/* ============================================
+   SCROLL ANIMATIONS
+   ============================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+@media (max-width: 1024px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; padding: 32px 24px; }
+  .mobile-menu-btn { display: flex; }
+}
+
+@media (max-width: 768px) {
+  .main-content { padding: 24px 16px; }
+  .doc-hero { padding: 32px 24px; }
+  .doc-hero h1 { font-size: 1.8rem; }
+  .doc-meta { flex-direction: column; gap: 12px; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .arch-flow { flex-direction: column; }
+  .arch-arrow { transform: rotate(90deg); }
+  .section-header h2 { font-size: 1.3rem; }
+}
+
+@media (max-width: 480px) {
+  .doc-card { padding: 24px 20px; }
+  .feature-card { padding: 22px; }
+  .step-item { flex-direction: column; }
+}
+
+/* Print styles */
+@media print {
+  .sidebar, .top-bar, #particle-canvas, .icon-btn, .mobile-menu-btn { display: none !important; }
+  .main-content { margin-left: 0 !important; padding: 0 !important; }
+  .doc-card, .feature-card { box-shadow: none !important; border: 1px solid #000 !important; break-inside: avoid; }
+  * { color: #000 !important; background: white !important; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- PARTICLE CANVAS -->
+<canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+<div class="app-layout">
+  
+  <!-- ============================================
+       SIDEBAR NAVIGATION
+       ============================================ -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Documentation navigation">
+    <div class="sidebar-header">
+      <div class="sidebar-icon"><i class="fas fa-book"></i></div>
+      <div class="sidebar-brand">
+        <h2>Documentation</h2>
+        <span>ISAAC Voting v2.0</span>
+      </div>
+    </div>
+
+    <ul class="nav-list">
+      <li><a href="index.html" class="nav-item home-btn">
+        <i class="fas fa-home"></i>
+        <span>Back to Home</span>
+      </a></li>
+    </ul>
+
+    <div class="sidebar-section-label">Getting Started</div>
+    <ul class="nav-list">
+      <li><a href="#overview" class="nav-item active">
+        <i class="fas fa-rocket"></i>
+        <span>Overview & Impact</span>
+      </a></li>
+      <li><a href="#voters" class="nav-item">
+        <i class="fas fa-users"></i>
+        <span>Helping Voters</span>
+      </a></li>
+      <li><a href="#admins" class="nav-item">
+        <i class="fas fa-user-shield"></i>
+        <span>Helping Admins</span>
+      </a></li>
+    </ul>
+
+    <div class="sidebar-section-label">Technical Details</div>
+    <ul class="nav-list">
+      <li><a href="#process" class="nav-item">
+        <i class="fas fa-cogs"></i>
+        <span>Process Improvements</span>
+      </a></li>
+      <li><a href="#technical" class="nav-item">
+        <i class="fas fa-code"></i>
+        <span>Technical Value</span>
+      </a></li>
+      <li><a href="#why" class="nav-item">
+        <i class="fas fa-lightbulb"></i>
+        <span>Why Created?</span>
+      </a></li>
+      <li><a href="#how" class="nav-item">
+        <i class="fas fa-hammer"></i>
+        <span>How Built?</span>
+      </a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <p>© 2026 ISAAC's Project</p>
+      <p style="margin-top: 4px;">Build 2.0</p>
+    </div>
+  </aside>
+
+  <!-- ============================================
+       MAIN CONTENT
+       ============================================ -->
+  <main class="main-content">
+    
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="breadcrumb">
+        <a href="index.html"><i class="fas fa-home"></i></a>
+        <span class="separator"><i class="fas fa-chevron-right"></i></span>
+        <span>Documentation</span>
+      </div>
+      <div class="top-actions">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="doc-hero reveal">
+      <div class="doc-badge">
+        <i class="fas fa-book-open"></i>
+        Project Documentation
+      </div>
+      <h1>
+        ISAAC's <span class="accent-text">Online Voting System</span>
+      </h1>
+      <p class="lead">
+        A secure, transparent, and accessible digital platform designed to modernize student elections for KE numbers 001–550. This documentation covers the architecture, features, and implementation details of the system.
+      </p>
+      <div class="doc-meta">
+        <div class="doc-meta-item">
+          <i class="fas fa-calendar"></i>
+          <span>Updated: June 2026</span>
+        </div>
+        <div class="doc-meta-item">
+          <i class="fas fa-code-branch"></i>
+          <span>Version 2.0</span>
+        </div>
+        <div class="doc-meta-item">
+          <i class="fas fa-clock"></i>
+          <span>10 min read</span>
+        </div>
+        <div class="doc-meta-item">
+          <i class="fas fa-user"></i>
+          <span>By Isaac</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 1: OVERVIEW
+         ============================================ -->
+    <section id="overview" class="doc-section reveal">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-rocket"></i></div>
+        <h2><span class="section-num">01.</span> Overview & Impact</h2>
+      </div>
+
+      <div class="doc-card highlight">
+        <h3><i class="fas fa-clipboard-list"></i> Executive Summary</h3>
+        <p>This project empowers eligible students by providing a simple, intuitive voting experience while delivering real-time transparency for administrators. By digitizing the workflow, we address critical pain points of traditional paper-based elections: speed, accuracy, accessibility, and trust.</p>
+        <p>The system serves 550 registered voters across 10 leadership positions, providing a complete end-to-end solution from voter verification to result publication.</p>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 2: HELPING VOTERS
+         ============================================ -->
+    <section id="voters" class="doc-section reveal">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-users"></i></div>
+        <h2><span class="section-num">02.</span> Helping Voters & Students</h2>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-mobile-screen"></i></div>
+          <h3>📱 Accessibility</h3>
+          <p>Cast ballots from any device—mobile, tablet, or desktop. No need to queue physically. Vote from anywhere, anytime.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
+          <h3>🛡️ Integrity</h3>
+          <p>Prevents accidental duplicate voting by locking each KE number after submission. One voter, one vote guaranteed.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-compass"></i></div>
+          <h3>🧭 Guidance</h3>
+          <p>Step-by-step interface with visual progress tracking and clear candidate cards. Never feel lost during voting.</p>
+        </div>
+      </div>
+
+      <div class="doc-card" style="margin-top: 24px;">
+        <h3><i class="fas fa-star"></i> User Experience Highlights</h3>
+        <ul>
+          <li><strong>Intuitive Interface:</strong> Guides voters through all 10 leadership positions seamlessly with clear visual indicators.</li>
+          <li><strong>Instant Confirmation:</strong> Users know immediately that their vote counts with a professional receipt system.</li>
+          <li><strong>Educational Guide:</strong> A dedicated "How It Works" page reduces confusion with comprehensive FAQs.</li>
+          <li><strong>Candidate Manifestos:</strong> Detailed candidate profiles help voters make informed decisions.</li>
+          <li><strong>Dark/Light Mode:</strong> Comfortable viewing in any lighting condition with persistent theme preference.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 3: HELPING ADMINS
+         ============================================ -->
+    <section id="admins" class="doc-section reveal">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-user-shield"></i></div>
+        <h2><span class="section-num">03.</span> Helping Election Administrators</h2>
+      </div>
+
+      <div class="doc-card highlight">
+        <h3><i class="fas fa-chart-line"></i> Real-Time Transparency</h3>
+        <p>The password-protected admin dashboard automatically aggregates votes as they are submitted. Officials can view live results with visual progress bars, eliminating hours of manual counting and reducing human error.</p>
+        <p>Administrators have access to comprehensive analytics including voter turnout rates, position-wise distribution, and complete audit trails.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-print"></i></div>
+          <h3>🖨️ Print-Ready Reports</h3>
+          <p>Generate professional, official-looking result reports with a single click using optimized CSS print styles. Perfect for official documentation.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-database"></i></div>
+          <h3>🔄 Easy Management</h3>
+          <p>"Reset All" feature provides a clean slate for testing. Data persists via localStorage without complex server infrastructure.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-download"></i></div>
+          <h3>📊 Data Export</h3>
+          <p>Export complete election data to CSV format for further analysis, backup, or integration with other systems.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 4: PROCESS IMPROVEMENTS
+         ============================================ -->
+    <section id="process" class="doc-section reveal">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-cogs"></i></div>
+        <h2><span class="section-num">04.</span> Improving the Overall Election Process</h2>
+      </div>
+
+      <p style="color: var(--text-sec); margin-bottom: 24px;">By digitizing the voting workflow, the project addresses critical pain points of traditional paper-based elections.</p>
+
+      <div class="doc-card">
+        <h3><i class="fas fa-check-circle"></i> Key Improvements</h3>
+        <ul>
+          <li><strong>Speed & Accuracy:</strong> Votes are recorded instantly and securely in the browser's localStorage with structured keys (<code class="inline">election_votes_2026</code>).</li>
+          <li><strong>Eligibility Enforcement:</strong> KE number validation (3-digit, range 001–550) ensures only eligible students vote.</li>
+          <li><strong>Inclusivity:</strong> Responsive, mobile-first design ensures students with limited computer access can participate via smartphones.</li>
+          <li><strong>Trust:</strong> Separation of voter and admin interfaces builds confidence in the system's fairness.</li>
+          <li><strong>Cost Reduction:</strong> Eliminates paper, printing, and manual counting costs entirely.</li>
+          <li><strong>Environmental Impact:</strong> Paperless voting reduces environmental footprint.</li>
+        </ul>
+      </div>
+
+      <div class="doc-card">
+        <h3><i class="fas fa-chart-bar"></i> Before vs After Comparison</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;">
+          <div class="comparison-box bad">
+            <h4>❌ Traditional Method</h4>
+            <ul>
+              <li>Manual counting (hours)</li>
+              <li>Paper waste</li>
+              <li>Human error risk</li>
+              <li>Limited accessibility</li>
+              <li>Delayed results</li>
+            </ul>
+          </div>
+          <div class="comparison-box good">
+            <h4>✅ Digital System</h4>
+            <ul>
+              <li>Instant results</li>
+              <li>Zero paper waste</li>
+              <li>Automated accuracy</li>
+              <li>24/7 accessibility</li>
+              <li>Real-time updates</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 5: TECHNICAL VALUE
+         ============================================ -->
+    <section id="technical" class="doc-section reveal">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-code"></i></div>
+        <h2><span class="section-num">05.</span> Technical & Educational Value</h2>
+      </div>
+
+      <p style="color: var(--text-sec); margin-bottom: 24px;">Beyond immediate election utility, this project serves as a practical learning tool for modern web development concepts.</p>
+
+      <div class="doc-card">
+        <h3><i class="fas fa-layer-group"></i> Tech Stack & Concepts Demonstrated</h3>
+        <div class="tech-stack">
+          <span class="tech-item"><i class="fab fa-html5"></i> Semantic HTML5</span>
+          <span class="tech-item"><i class="fab fa-css3-alt"></i> CSS Custom Properties</span>
+          <span class="tech-item"><i class="fas fa-th-large"></i> Flexbox & Grid</span>
+          <span class="tech-item"><i class="fab fa-js"></i> Vanilla JavaScript ES6+</span>
+          <span class="tech-item"><i class="fas fa-database"></i> LocalStorage API</span>
+          <span class="tech-item"><i class="fas fa-mobile-alt"></i> Responsive Design</span>
+          <span class="tech-item"><i class="fas fa-print"></i> Print Media Queries</span>
+          <span class="tech-item"><i class="fas fa-universal-access"></i> WCAG 2.1 AA</span>
+          <span class="tech-item"><i class="fas fa-chart-pie"></i> Chart.js Integration</span>
+        </div>
+        <p style="margin-top: 20px;">
+          Features like dark mode toggle, smooth scroll animations, FAQ accordions, and client-side data management showcase attention to user experience and accessibility standards. This bridges technical skill with civic engagement.
+        </p>
+      </div>
+
+      <div class="doc-card">
+        <h3><i class="fas fa-puzzle-piece"></i> Key Technical Features</h3>
+        <ul>
+          <li><strong>Single Page Application Architecture:</strong> Multiple views without page reloads for smooth UX.</li>
+          <li><strong>State Management:</strong> Efficient handling of voter sessions and vote data.</li>
+          <li><strong>Particle Animation System:</strong> Canvas-based background with theme-aware colors.</li>
+          <li><strong>Glassmorphism UI:</strong> Modern design with backdrop-filter effects.</li>
+          <li><strong>Intersection Observer:</strong> Scroll-triggered animations for performance.</li>
+          <li><strong>Keyboard Navigation:</strong> Full accessibility support with focus management.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 6: WHY CREATED
+         ============================================ -->
+    <section id="why" class="doc-section reveal">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-lightbulb"></i></div>
+        <h2><span class="section-num">06.</span> Why This Project Was Created</h2>
+      </div>
+
+      <div class="doc-card highlight">
+        <h3><i class="fas fa-quote-left"></i> The Problem</h3>
+        <p>Traditional paper-based voting systems often face challenges such as <strong>manual counting errors, delayed results, duplicate voting, and limited accessibility</strong>. These issues undermine trust in the electoral process and discourage participation.</p>
+      </div>
+
+      <div class="doc-card">
+        <h3><i class="fas fa-bullseye"></i> The Solution</h3>
+        <p>This Online Voting System was developed to <strong>modernize and streamline student elections</strong> by providing a secure, transparent, and accessible digital platform. It enables eligible students to cast votes electronically while ensuring one-vote-per-user integrity, promoting trust and efficiency in the electoral process.</p>
+        <p style="margin-top: 16px; padding: 16px; background: var(--bg-surface-alt); border-radius: 12px; border-left: 3px solid var(--accent);">
+          <strong>Mission:</strong> To empower every student's voice through technology that is secure, accessible, and transparent.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================
+         SECTION 7: HOW BUILT
+         ============================================ -->
+    <section id="how" class="doc-section reveal">
+      <div class="section-header">
+        <div class="section-icon"><i class="fas fa-hammer"></i></div>
+        <h2><span class="section-num">07.</span> How The Project Was Built</h2>
+      </div>
+
+      <div class="doc-card">
+        <h3><i class="fas fa-sitemap"></i> Architecture Overview</h3>
+        <p>The application uses a <strong>client-side architecture</strong> with four interconnected HTML pages:</p>
+        
+        <div class="arch-diagram">
+          <div class="arch-flow">
+            <div class="arch-node"><i class="fas fa-home"></i> index.html</div>
+            <div class="arch-arrow"><i class="fas fa-arrow-right"></i></div>
+            <div class="arch-node"><i class="fas fa-user-check"></i> voter.html</div>
+            <div class="arch-arrow"><i class="fas fa-arrow-right"></i></div>
+            <div class="arch-node"><i class="fas fa-user-shield"></i> admin.html</div>
+          </div>
+          <p style="margin-top: 16px; font-size: 0.85rem; color: var(--text-muted);">
+            All pages share consistent design system and particle background
+          </p>
+        </div>
+      </div>
+
+      <div class="doc-card">
+        <h3><i class="fas fa-route"></i> The Voting Flow</h3>
+        <div class="steps-list">
+          <div class="step-item">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h4>Verification</h4>
+              <p>Identity check via 3-digit KE number (range 001-550). System validates eligibility before granting access.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h4>Selection</h4>
+              <p>Step-by-step candidate selection across 10 positions with progress tracking and manifesto viewing.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h4>Confirmation</h4>
+              <p>Review all selections before final submission. Confirmation modal ensures voter intent.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <h4>Storage</h4>
+              <p>Selections stored in <code class="inline">localStorage</code> with keys <code class="inline">election_votes_2026</code> and <code class="inline">election_voted_users_2026</code>.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-number">5</div>
+            <div class="step-content">
+              <h4>Rendering</h4>
+              <p>Admin panel reads localStorage to render live visual progress bars and calculate percentages.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-card">
+        <h3><i class="fas fa-terminal"></i> Key Interactions</h3>
+        <p>Handled entirely with <strong>Vanilla JavaScript</strong>:</p>
+        <ul>
+          <li>Form validation (KE Number range 001-550) with real-time feedback</li>
+          <li>Dynamic candidate rendering with smooth animations</li>
+          <li>Progress tracking & Modal dialogs for confirmations</li>
+          <li>Print functionality for official reports with custom CSS</li>
+          <li>Theme persistence across sessions using localStorage</li>
+          <li>Particle animation system with theme-aware colors</li>
+        </ul>
+      </div>
+
+      <div class="doc-card">
+        <h3><i class="fas fa-database"></i> Data Structure</h3>
+        <div class="code-block">
+          <span class="code-label">JavaScript</span>
+          <code>
+// Votes storage structure
+{
+  "President": {
+    "Alex Otieno": 45,
+    "Brian Mwangi": 38,
+    "Cynthia Akinyi": 52,
+    "David Kiptoo": 29
+  },
+  "Deputy President": { ... },
+  // ... 10 positions total
+}
+
+// Voted users tracking
+["001", "023", "145", "287", ...]
+          </code>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="doc-footer">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <i class="fas fa-vote-yea"></i>
+          <span>ISAAC Voting System Documentation</span>
+        </div>
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="voter.html">Voter Portal</a>
+          <a href="admin.html">Admin Panel</a>
+          <a href="how-it-works.html">User Guide</a>
+        </div>
+        <p class="footer-text">
+          Developed by Isaac | Student Elections 2026 | Version 2.0
+        </p>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+/* ============================================
+   THEME TOGGLE
+   ============================================ */
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = themeToggle.querySelector('i');
+const htmlEl = document.documentElement;
+
+const savedTheme = localStorage.getItem('docTheme');
+if (savedTheme === 'dark') {
+  htmlEl.setAttribute('data-theme', 'dark');
+  themeIcon.classList.replace('fa-moon', 'fa-sun');
+}
+
+themeToggle.addEventListener('click', () => {
+  const isDark = htmlEl.getAttribute('data-theme') === 'dark';
+  htmlEl.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  themeIcon.classList.replace(isDark ? 'fa-sun' : 'fa-moon', isDark ? 'fa-moon' : 'fa-sun');
+  localStorage.setItem('docTheme', isDark ? 'light' : 'dark');
+});
+
+/* ============================================
+   MOBILE MENU
+   ============================================ */
+const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+const sidebar = document.getElementById('sidebar');
+
+mobileMenuBtn.addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+});
+
+// Close sidebar on link click (mobile)
+document.querySelectorAll('.nav-item').forEach(link => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth <= 1024) {
+      sidebar.classList.remove('open');
+    }
+  });
+});
+
+/* ============================================
+   SCROLL SPY - ACTIVE NAV HIGHLIGHTING
+   ============================================ */
+const sections = document.querySelectorAll('.doc-section');
+const navLinks = document.querySelectorAll('.nav-item:not(.home-btn)');
+
+const observerOptions = {
+  root: null,
+  rootMargin: '-20% 0px -70% 0px',
+  threshold: 0
+};
+
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.getAttribute('id');
+      
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${id}`) {
+          link.classList.add('active');
+        }
+      });
+    }
+  });
+}, observerOptions);
+
+sections.forEach(section => sectionObserver.observe(section));
+
+/* ============================================
+   SCROLL REVEAL ANIMATIONS
+   ============================================ */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ============================================
+   PARTICLE BACKGROUND
+   ============================================ */
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let particlesArray = [];
+
+function setCanvasSize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+setCanvasSize();
+window.addEventListener('resize', () => { setCanvasSize(); initParticles(); });
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.dx = (Math.random() - 0.5) * 0.4;
+    this.dy = (Math.random() - 0.5) * 0.4;
+    this.size = Math.random() * 2 + 1;
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    const isDark = htmlEl.getAttribute('data-theme') === 'dark';
+    ctx.fillStyle = isDark ? 'rgba(196, 149, 106, 0.4)' : 'rgba(30, 58, 95, 0.35)';
+    ctx.fill();
+  }
+  update() {
+    if (this.x > canvas.width || this.x < 0) this.dx = -this.dx;
+    if (this.y > canvas.height || this.y < 0) this.dy = -this.dy;
+    this.x += this.dx;
+    this.y += this.dy;
+    this.draw();
+  }
+}
+
+function initParticles() {
+  particlesArray = [];
+  const count = Math.min(50, Math.floor((canvas.height * canvas.width) / 25000));
+  for (let i = 0; i < count; i++) particlesArray.push(new Particle());
+}
+
+function animateParticles() {
+  requestAnimationFrame(animateParticles);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const isDark = htmlEl.getAttribute('data-theme') === 'dark';
+  const lineColor = isDark ? 'rgba(196, 149, 106, 0.12)' : 'rgba(30, 58, 95, 0.1)';
+  
+  for (let i = 0; i < particlesArray.length; i++) {
+    particlesArray[i].update();
+    for (let j = i + 1; j < particlesArray.length; j++) {
+      const dx = particlesArray[i].x - particlesArray[j].x;
+      const dy = particlesArray[i].y - particlesArray[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 1 - (dist / 120);
+        ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+        ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+}
+initParticles();
+animateParticles();
+
+/* ============================================
+   SMOOTH SCROLL FOR ANCHOR LINKS
+   ============================================ */
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    const href = link.getAttribute('href');
+    if (href === '#' || href.length < 2) return;
+    
+    const target = document.querySelector(href);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+
+</body>
+</html>
